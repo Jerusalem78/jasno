@@ -32,7 +32,7 @@ class BaseRepository:
 
     async def update(self, id: int, **data):
         if not data:
-            return await self.select_by_id(id)
+            return await self.get_by_id(id)
 
         stmt = (
             update(self.model)

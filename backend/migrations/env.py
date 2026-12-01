@@ -17,6 +17,8 @@ from core.database import Base  # noqa: E402
 from users.models import UserOrm  # noqa: E402,F401
 from users.models import UserCourseOrm  # noqa: E402,F401
 from courses.models import CourseOrm  # noqa: E402,F401
+from lessons.models import LessonOrm  # noqa: E402,F401
+from tasks.models import TaskOrm  # noqa: E402,F401
 from core.settings import setting  # noqa: E402
 
 

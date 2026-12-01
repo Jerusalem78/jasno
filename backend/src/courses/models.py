@@ -1,6 +1,6 @@
 from core.database import Base, intpk, updated_at_type,created_at_type
 from sqlalchemy import ForeignKey
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from core.enums import LangEnum, LevelEnum
 
 class CourseOrm(Base):
@@ -17,4 +17,5 @@ class CourseOrm(Base):
     created_at : Mapped[created_at_type]
     updated_at : Mapped[updated_at_type]
 
+    lessons: Mapped[list["LessonOrm"]] = relationship(back_populates="course")
     

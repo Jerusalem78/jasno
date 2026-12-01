@@ -16,3 +16,9 @@ class LevelEnum(enum.Enum):
 class UserRole(enum.Enum):
     STUDENT = "student"
     ADMIN = "admin"
+
+class TaskType(enum.Enum):
+    TRANSLATION = "translation"
+    MULTIPLE_CHOICE = "multiple_choice"
+    LISTENING = "listening"
+    FILL_GAP = "fill_gap"
