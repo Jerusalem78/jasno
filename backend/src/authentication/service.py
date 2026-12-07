@@ -1,8 +1,12 @@
+from datetime import UTC, datetime
+
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.enums import UserRole
 from core.exceptions import InvalidCredentialsException, UserAlreadyExistsException
 from authentication.schemas import LoginRequest, TokenRead
+from authentication.models import RevokedTokenOrm
 from authentication.security import create_access_token, hash_password, verify_password
 from users.models import UserOrm
 from users.repository import UserRepository
@@ -36,3 +40,10 @@ class AuthenticationService:
             raise InvalidCredentialsException()
 
         return TokenRead(access_token=create_access_token(user.id))
+
+    async def logout(self, jti: str, expires_at: datetime) -> None:
+        await self.session.execute(
+            delete(RevokedTokenOrm).where(RevokedTokenOrm.expires_at <= datetime.now(UTC))
+        )
+        self.session.add(RevokedTokenOrm(jti=jti, expires_at=expires_at))
+        await self.session.commit()

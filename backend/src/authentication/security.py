@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from uuid import uuid4
 
 import jwt
 from fastapi import Depends
@@ -10,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from core.database import get_db
 from core.exceptions import InactiveUserException, InvalidTokenException
 from core.settings import setting
+from authentication.models import RevokedTokenOrm
 from users.models import UserOrm
 
 
@@ -29,14 +31,13 @@ def create_access_token(user_id: int) -> str:
     expires_at = datetime.now(UTC) + timedelta(
         minutes=setting.ACCESS_TOKEN_EXPIRE_MINUTES,
     )
-    payload = {"sub": str(user_id), "exp": expires_at}
+    payload = {"sub": str(user_id), "jti": uuid4().hex, "exp": expires_at}
     return jwt.encode(payload, setting.SECRET_KEY, algorithm=setting.JWT_ALGORITHM)
 
 
-async def get_current_user(
+async def get_access_token_payload(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-    session: AsyncSession = Depends(get_db),
-) -> UserOrm:
+) -> dict:
     if credentials is None:
         raise InvalidTokenException()
 
@@ -45,11 +46,24 @@ async def get_current_user(
             credentials.credentials,
             setting.SECRET_KEY,
             algorithms=[setting.JWT_ALGORITHM],
+            options={"require": ["sub", "jti", "exp"]},
         )
-        user_id = int(payload["sub"])
+        int(payload["sub"])
+        if not isinstance(payload["jti"], str) or not payload["jti"]:
+            raise InvalidTokenError("Missing token ID")
     except (InvalidTokenError, KeyError, TypeError, ValueError):
         raise InvalidTokenException() from None
+    return payload
 
+
+async def get_current_user(
+    payload: dict = Depends(get_access_token_payload),
+    session: AsyncSession = Depends(get_db),
+) -> UserOrm:
+    if await session.get(RevokedTokenOrm, payload["jti"]):
+        raise InvalidTokenException()
+
+    user_id = int(payload["sub"])
     user = await session.get(UserOrm, user_id)
     if user is None:
         raise InvalidTokenException()

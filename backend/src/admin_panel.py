@@ -8,6 +8,7 @@ from starlette.requests import Request
 from core.database import async_session_maker, engine
 from core.enums import UserRole
 from core.settings import setting
+from authentication.models import RevokedTokenOrm
 from courses.models import CourseOrm
 from lessons.models import LessonOrm
 from tasks.models import TaskOrm
@@ -87,6 +88,16 @@ class UserCourseAdmin(ModelView, model=UserCourseOrm):
     column_sortable_list = [UserCourseOrm.user_id, UserCourseOrm.course_id]
 
 
+class RevokedTokenAdmin(ModelView, model=RevokedTokenOrm):
+    name = "Отозванный токен"
+    name_plural = "Отозванные токены"
+    column_list = [RevokedTokenOrm.jti, RevokedTokenOrm.expires_at]
+    column_sortable_list = [RevokedTokenOrm.expires_at]
+    can_create = False
+    can_edit = False
+    can_delete = False
+
+
 class CourseAdmin(ModelView, model=CourseOrm):
     name = "Курс"
     name_plural = "Курсы"
@@ -159,6 +170,13 @@ def setup_admin(app) -> Admin:
             same_site="lax",
         ),
     )
-    for model_view in (UserAdmin, UserCourseAdmin, CourseAdmin, LessonAdmin, TaskAdmin):
+    for model_view in (
+        UserAdmin,
+        UserCourseAdmin,
+        CourseAdmin,
+        LessonAdmin,
+        TaskAdmin,
+        RevokedTokenAdmin,
+    ):
         admin.add_view(model_view)
     return admin
