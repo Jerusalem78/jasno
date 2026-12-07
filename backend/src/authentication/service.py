@@ -19,6 +19,7 @@ class AuthenticationService:
             raise UserAlreadyExistsException()
 
         user_data = data.model_dump(exclude={"password"})
+        user_data["email"] = str(data.email).lower()
         user = await self.repository.create(
             **user_data,
             password_hash=hash_password(data.password),

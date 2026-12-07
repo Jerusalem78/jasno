@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from admin_panel import setup_admin
 from authentication.route import auth_router
 from users.route import user_router
 from courses.route import course_router
@@ -12,6 +13,7 @@ app.include_router(user_router)
 app.include_router(course_router)
 app.include_router(lesson_router)
 app.include_router(task_router)
+admin = setup_admin(app)
 
 
     

@@ -3,7 +3,7 @@ from sqlalchemy.orm import DeclarativeBase
 from core.settings import setting
 from typing import Annotated
 from sqlalchemy import func, DateTime
-from sqlalchemy.orm import mapped_column, Mapped
+from sqlalchemy.orm import mapped_column
 import datetime
 
 engine = create_async_engine(
