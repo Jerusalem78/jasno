@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
-from core.settings import setting, debug
+from core.settings import setting
 from typing import Annotated
 from sqlalchemy import func, DateTime
 from sqlalchemy.orm import mapped_column, Mapped
@@ -8,7 +8,7 @@ import datetime
 
 engine = create_async_engine(
     setting.DATABASE_URL,
-    echo=debug,
+    echo=setting.DEBUG,
 )
 
 async_session_maker = async_sessionmaker(

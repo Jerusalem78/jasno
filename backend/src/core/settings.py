@@ -7,6 +7,10 @@ class Settings(BaseSettings):
     DATABASE_PASSWORD: str
     DATABASE_HOST: str
     DATABASE_PORT: int = 5432
+    DEBUG : bool = True
+    SECRET_KEY : str
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    JWT_ALGORITHM : str = "HS256"
 
 
     @property
@@ -24,4 +28,3 @@ class Settings(BaseSettings):
     )
 
 setting = Settings()
-debug = True

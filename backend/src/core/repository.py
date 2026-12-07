@@ -1,5 +1,6 @@
 from sqlalchemy import delete, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from core.pagination import DEFAULT_PAGE_SIZE
 
 class BaseRepository:
 
@@ -7,8 +8,8 @@ class BaseRepository:
         self.model = model
         self.session = session
 
-    async def get_all(self):
-        stmt = select(self.model)
+    async def get_all(self, offset: int = 0, limit: int = DEFAULT_PAGE_SIZE):
+        stmt = select(self.model).order_by(self.model.id).offset(offset).limit(limit)
         result = await self.session.scalars(stmt)
         return list(result.all())
 

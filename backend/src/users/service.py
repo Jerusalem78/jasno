@@ -4,6 +4,7 @@ from core.exceptions import UserNotFoundException
 from users.models import UserOrm
 from users.repository import UserRepository
 from users.schemas import UserRead, UserUpdate
+from core.pagination import DEFAULT_PAGE_SIZE
 
 
 class UserService:
@@ -17,8 +18,15 @@ class UserService:
             raise UserNotFoundException()
         return UserRead.model_validate(user)
 
-    async def get_users(self) -> list[UserRead]:
-        users = await self.repository.get_all()
+    async def get_users(
+        self,
+        offset: int = 0,
+        limit: int = DEFAULT_PAGE_SIZE,
+    ) -> list[UserRead]:
+        users = await self.repository.get_all(
+            offset=offset,
+            limit=limit,
+        )
         return [UserRead.model_validate(user) for user in users]
 
     async def update_user(self, user_id: int, data: UserUpdate) -> UserRead:

@@ -1,13 +1,15 @@
-from core.exceptions import TaskNotFoundException, UserNotFoundException, Forbidden, LessonNotFoundException
+from core.exceptions import TaskNotFoundException, UserNotFoundException, Forbidden, LessonNotFoundException, CourseNotFoundException
 from tasks.repository import TaskRepository
 from core.enums import UserRole
 from lessons.models import LessonOrm
 from lessons.repository import LessonRepository
+from courses.models import CourseOrm
 from users.repository import UserRepository
 from users.models import UserOrm
 from tasks.models import TaskOrm
 from sqlalchemy.ext.asyncio import AsyncSession
 from tasks.schemas import TaskRead, TaskCreate, TaskUpdate
+from core.pagination import DEFAULT_PAGE_SIZE
 
 class TaskService:
     def __init__(self, session: AsyncSession) -> None:
@@ -22,14 +24,27 @@ class TaskService:
             raise TaskNotFoundException()
         return TaskRead.model_validate(task)
 
-    async def get_tasks(self, lesson_id : int):
-        tasks = await self.repository.get_by_lesson_id(lesson_id)
+    async def get_tasks(
+        self,
+        lesson_id: int,
+        offset: int = 0,
+        limit: int = DEFAULT_PAGE_SIZE,
+    ):
+        tasks = await self.repository.get_by_lesson_id(
+            lesson_id,
+            offset=offset,
+            limit=limit,
+        )
         return [TaskRead.model_validate(task) for task in tasks]
 
-    async def create_task(self, lesson_id: int, data: TaskCreate):
+    async def create_task(self, lesson_id: int, data: TaskCreate, user_id: int):
         lesson = await self.lesson_repository.get_by_id(lesson_id)
         if not lesson:
             raise LessonNotFoundException()
+        user = await self.user_repository.get_by_id(user_id)
+        if user is None:
+            raise UserNotFoundException()
+        await self._check_lesson_permission(lesson, user)
         result = await self.repository.create(
             **data.model_dump(),
             lesson_id=lesson_id,
@@ -46,22 +61,35 @@ class TaskService:
         if not task:
             raise TaskNotFoundException()
         lesson = await self.lesson_repository.get_by_id(task.lesson_id)
-        if not lesson:
+        if lesson is None:
             raise LessonNotFoundException()
-        if user.role != UserRole.ADMIN: # мб потом и создателю
-            raise Forbidden()
+        await self._check_lesson_permission(lesson, user)
         result = await self.repository.update(task_id, **changes.model_dump(exclude_unset=True, exclude_none=True))
         await self.session.commit()
         return TaskRead.model_validate(result)
 
 
-    async def delete_task(self, task_id):
+    async def delete_task(self, task_id: int, user_id: int):
+        user = await self.user_repository.get_by_id(user_id)
+        if user is None:
+            raise UserNotFoundException()
         tasks = await self.repository.get_by_id(task_id)
         if not tasks:
             raise TaskNotFoundException()
+        lesson = await self.lesson_repository.get_by_id(tasks.lesson_id)
+        if lesson is None:
+            raise LessonNotFoundException()
+        await self._check_lesson_permission(lesson, user)
         result = await self.repository.delete(task_id)
         await self.session.commit()
         return TaskRead.model_validate(result)
+
+    async def _check_lesson_permission(self, lesson: LessonOrm, user: UserOrm) -> None:
+        course = await self.session.get(CourseOrm, lesson.course_id)
+        if course is None:
+            raise CourseNotFoundException()
+        if user.role != UserRole.ADMIN and course.created_by_id != user.id:
+            raise Forbidden()
          
 
         

@@ -14,6 +14,15 @@ class Forbidden(HTTPException):
             detail="Not enough permissions",
         )
 
+
+class InvalidTokenException(HTTPException):
+    def __init__(self) -> None:
+        super().__init__(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired access token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
 class CourseNotFoundException(HTTPException):
     def __init__(self) -> None:
         super().__init__(

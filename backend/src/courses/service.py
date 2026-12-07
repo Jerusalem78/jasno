@@ -5,6 +5,7 @@ from core.exceptions import CourseNotFoundException, CoursePermissionException, 
 from users.models import UserOrm
 from courses.repository import CourseRepository
 from courses.schemas import CourseCreate, CourseRead, CourseUpdate
+from core.pagination import DEFAULT_PAGE_SIZE
 
 
 class CourseService:
@@ -18,8 +19,15 @@ class CourseService:
             raise CourseNotFoundException()
         return CourseRead.model_validate(course)
 
-    async def get_courses(self) -> list[CourseRead]:
-        courses = await self.repository.get_all()
+    async def get_courses(
+        self,
+        offset: int = 0,
+        limit: int = DEFAULT_PAGE_SIZE,
+    ) -> list[CourseRead]:
+        courses = await self.repository.get_all(
+            offset=offset,
+            limit=limit,
+        )
         return [CourseRead.model_validate(course) for course in courses]
 
     async def create_course(self, data: CourseCreate, user_id: int) -> CourseRead:

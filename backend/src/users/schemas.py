@@ -7,7 +7,6 @@ class UserBase(BaseModel):
     email: EmailStr
     name: str = Field(min_length=1, max_length=100)
     native_language: LangEnum = LangEnum.RU
-    learning_language: LangEnum = LangEnum.EN
     daily_goal_minutes: int = Field(default=15, ge=1, le=1440)
 
 
@@ -18,7 +17,6 @@ class UserCreate(UserBase):
 class UserUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
     native_language: LangEnum | None = None
-    learning_language: LangEnum | None = None
     daily_goal_minutes: int | None = Field(default=None, ge=1, le=1440)
 
 

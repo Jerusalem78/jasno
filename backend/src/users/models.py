@@ -13,7 +13,7 @@ class UserOrm(Base):
     name : Mapped[str]
     role : Mapped[UserRole]
     native_language : Mapped[LangEnum] = mapped_column(default=LangEnum.RU)
-    learning_language : Mapped[LangEnum] = mapped_column(default=LangEnum.EN)
+    pfp : Mapped[str] = mapped_column(default='media/pfps/default.jpg')
     daily_goal_minutes : Mapped[int] = mapped_column(default=15)
     is_active : Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[created_at_type]
