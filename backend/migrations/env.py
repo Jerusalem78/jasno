@@ -18,7 +18,7 @@ from users.models import UserOrm  # noqa: E402,F401
 from users.models import UserCourseOrm  # noqa: E402,F401
 from courses.models import CourseOrm  # noqa: E402,F401
 from lessons.models import LessonOrm, UserLessonProgressOrm  # noqa: E402,F401
-from tasks.models import TaskOrm  # noqa: E402,F401
+from tasks.models import TaskOrm, UserTaskAttemptOrm  # noqa: E402,F401
 from words.models import LessonWordOrm, UserWordOrm, WordOrm  # noqa: E402,F401
 from authentication.models import RevokedTokenOrm  # noqa: E402,F401
 from core.settings import setting  # noqa: E402

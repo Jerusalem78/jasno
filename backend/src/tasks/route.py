@@ -3,7 +3,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.database import get_db
 from authentication.security import get_current_user
-from tasks.schemas import TaskCreate, TaskRead, TaskUpdate
+from tasks.attempt_service import TaskAttemptService
+from tasks.schemas import (
+    TaskAttemptCreate,
+    TaskAttemptRead,
+    TaskCreate,
+    TaskRead,
+    TaskUpdate,
+)
 from tasks.service import TaskService
 from users.models import UserOrm
 
@@ -13,6 +20,38 @@ task_router = APIRouter(tags=["tasks"])
 
 def get_task_service(session: AsyncSession = Depends(get_db)) -> TaskService:
     return TaskService(session=session)
+
+
+def get_task_attempt_service(
+    session: AsyncSession = Depends(get_db),
+) -> TaskAttemptService:
+    return TaskAttemptService(session)
+
+
+@task_router.post("/tasks/{task_id}/attempts", response_model=TaskAttemptRead)
+async def submit_task_attempt(
+    task_id: int,
+    data: TaskAttemptCreate,
+    current_user: UserOrm = Depends(get_current_user),
+    service: TaskAttemptService = Depends(get_task_attempt_service),
+) -> TaskAttemptRead:
+    return await service.submit_attempt(current_user.id, task_id, data)
+
+
+@task_router.get("/tasks/{task_id}/attempts/me", response_model=list[TaskAttemptRead])
+async def get_my_task_attempts(
+    task_id: int,
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=20, ge=1, le=100),
+    current_user: UserOrm = Depends(get_current_user),
+    service: TaskAttemptService = Depends(get_task_attempt_service),
+) -> list[TaskAttemptRead]:
+    return await service.get_my_attempts(
+        user_id=current_user.id,
+        task_id=task_id,
+        offset=offset,
+        limit=limit,
+    )
 
 
 @task_router.get("/tasks/{task_id}", response_model=TaskRead)

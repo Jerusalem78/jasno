@@ -11,7 +11,7 @@ from core.settings import setting
 from authentication.models import RevokedTokenOrm
 from courses.models import CourseOrm
 from lessons.models import LessonOrm, UserLessonProgressOrm
-from tasks.models import TaskOrm
+from tasks.models import TaskOrm, UserTaskAttemptOrm
 from words.models import LessonWordOrm, UserWordOrm, WordOrm
 from users.models import UserCourseOrm, UserOrm
 from authentication.security import verify_password
@@ -186,6 +186,31 @@ class TaskAdmin(ModelView, model=TaskOrm):
     ]
 
 
+class UserTaskAttemptAdmin(ModelView, model=UserTaskAttemptOrm):
+    name = "Попытка задания"
+    name_plural = "Попытки заданий"
+    column_list = [
+        UserTaskAttemptOrm.id,
+        UserTaskAttemptOrm.user_id,
+        UserTaskAttemptOrm.task_id,
+        UserTaskAttemptOrm.is_correct,
+        UserTaskAttemptOrm.created_at,
+    ]
+    column_sortable_list = [
+        UserTaskAttemptOrm.id,
+        UserTaskAttemptOrm.user_id,
+        UserTaskAttemptOrm.task_id,
+        UserTaskAttemptOrm.created_at,
+    ]
+    form_columns = [
+        UserTaskAttemptOrm.user_id,
+        UserTaskAttemptOrm.task_id,
+        UserTaskAttemptOrm.user_answer,
+        UserTaskAttemptOrm.is_correct,
+    ]
+    can_edit = False
+
+
 class WordAdmin(ModelView, model=WordOrm):
     name = "Слово"
     name_plural = "Слова"
@@ -273,6 +298,7 @@ def setup_admin(app) -> Admin:
         LessonAdmin,
         UserLessonProgressAdmin,
         TaskAdmin,
+        UserTaskAttemptAdmin,
         WordAdmin,
         UserWordAdmin,
         LessonWordAdmin,
