@@ -36,7 +36,11 @@ DATABASE_USERNAME=имя_пользователя
 DATABASE_PASSWORD=пароль
 DATABASE_HOST=localhost
 DATABASE_PORT=5432
+SECRET_KEY=длинный_случайный_секрет
+ACCESS_TOKEN_EXPIRE_MINUTES=30
 ```
+
+Секрет для JWT можно сгенерировать командой `python -c "import secrets; print(secrets.token_hex(32))"`.
 
 Установи зависимости и примени доступные миграции:
 
@@ -53,6 +57,15 @@ uv run uvicorn main:app --app-dir src --reload
 ```
 
 После запуска документация API доступна по адресу `http://127.0.0.1:8000/docs`.
+Административная панель SQLAdmin находится по адресу `http://127.0.0.1:8000/admin`.
+
+Войти в панель могут только активные пользователи с ролью `ADMIN`; логин — email и пароль пользователя. Для первого администратора после регистрации пользователя назначь роль в PostgreSQL:
+
+```sql
+UPDATE users SET role = 'ADMIN' WHERE email = 'admin@example.com';
+```
+
+В панели доступны пользователи, записи на курсы, курсы, уроки и задания. Поле `password_hash` скрыто, создание пользователей через панель отключено.
 
 ### Новые модели и миграции
 
@@ -81,30 +94,44 @@ Vite выведет локальный адрес приложения в тер
 
 | Метод | Путь | Назначение |
 |---|---|---|
-| `GET` | `/users/me?user={id}` | Получить профиль пользователя |
-| `PATCH` | `/users/me?user={id}` | Обновить профиль |
-| `DELETE` | `/users/me?user={id}` | Удалить профиль |
-| `GET` | `/courses` | Получить список курсов |
+| `POST` | `/auth/register` | Зарегистрировать пользователя |
+| `POST` | `/auth/login` | Войти и получить JWT access token |
+| `POST` | `/auth/logout` | Отозвать текущий JWT access token |
+| `GET` | `/users/me` | Получить свой профиль (Bearer token) |
+| `PATCH` | `/users/me` | Обновить свой профиль (Bearer token) |
+| `DELETE` | `/users/me` | Удалить свой профиль (Bearer token) |
+| `GET` | `/courses?offset=0&limit=20` | Получить курсы начиная с позиции `offset` |
 | `GET` | `/courses/{course_id}` | Получить курс |
-| `POST` | `/courses?user_id={id}` | Создать курс от имени пользователя |
-| `PATCH` | `/courses/{course_id}?user_id={id}` | Изменить курс |
-| `DELETE` | `/courses/{course_id}?user_id={id}` | Удалить курс |
-| `GET` | `/lessons` | Получить список уроков |
+| `POST` | `/courses` | Создать курс (Bearer token) |
+| `PATCH` | `/courses/{course_id}` | Изменить курс (Bearer token) |
+| `DELETE` | `/courses/{course_id}` | Удалить курс (Bearer token) |
+| `GET` | `/lessons?offset=0&limit=20` | Получить уроки начиная с позиции `offset` |
 | `GET` | `/lessons/{lesson_id}` | Получить урок |
-| `POST` | `/lessons` | Создать урок |
-| `PATCH` | `/lessons/{lesson_id}` | Изменить урок |
-| `DELETE` | `/lessons/{lesson_id}` | Удалить урок |
+| `POST` | `/lessons` | Создать урок (Bearer token) |
+| `PATCH` | `/lessons/{lesson_id}` | Изменить урок (Bearer token) |
+| `DELETE` | `/lessons/{lesson_id}` | Удалить урок (Bearer token) |
 | `GET` | `/tasks/{task_id}` | Получить задание |
-| `GET` | `/lessons/{lesson_id}/tasks` | Получить задания урока |
-| `POST` | `/lessons/{lesson_id}/tasks` | Создать задание в уроке |
-| `PATCH` | `/tasks/{task_id}?user_id={id}` | Изменить задание (требуется роль администратора) |
-| `DELETE` | `/tasks/{task_id}` | Удалить задание |
+| `GET` | `/lessons/{lesson_id}/tasks?offset=0&limit=20` | Получить задания начиная с позиции `offset` |
+| `POST` | `/lessons/{lesson_id}/tasks` | Создать задание в уроке (Bearer token) |
+| `PATCH` | `/tasks/{task_id}` | Изменить задание (Bearer token) |
+| `DELETE` | `/tasks/{task_id}` | Удалить задание (Bearer token) |
 
-Авторизация пока не подключена: ID пользователя передаётся параметром запроса в тех маршрутах, где он используется. Поэтому такой ID пока не подтверждает личность пользователя.
+Для защищённых маршрутов передавай заголовок `Authorization: Bearer <access_token>`. Logout отзывает текущий access token; после выхода клиенту следует удалить его. Refresh-токенов пока нет.
+
+### Вход через Google
+
+1. Создай OAuth Client ID типа **Web application** в Google Cloud Console и добавь адрес сайта в Authorized JavaScript origins (для локального compose — `http://localhost:8080`; для Vite — `http://localhost:5173`).
+2. Укажи Client ID в корневом `.env`: `GOOGLE_CLIENT_ID=...`. Он используется backend для проверки ID token и передаётся frontend при сборке.
+3. Пересобери и запусти приложение: `docker compose up --build`.
+
+Для разработки через Vite задай такой же `VITE_GOOGLE_CLIENT_ID` и `VITE_API_URL=http://localhost:8000` в `frontend/.env.local`. Google выдаёт проверенный ID token; backend проверяет подпись и аудиторию, создаёт аккаунт при первом входе и возвращает API JWT.
+
+Для хранения отзывов токенов после добавления logout примени миграции: `uv run alembic upgrade head` из папки `backend`.
 
 ## Статус
 
 - Реализованы базовые модели, схемы, сервисы и CRUD-маршруты пользователей, курсов и уроков.
-- Для заданий подготовлены модель, схемы и CRUD-маршруты.
+- Для заданий подготовлены модель, схемы, сервис и CRUD-маршруты.
+- Регистрация и вход используют хеширование паролей Argon2 и JWT access tokens.
 - Прогресс обучения и повторение слов пока не реализованы.
 - Frontend отображает интерфейс с демонстрационными данными и пока не подключён к backend API.

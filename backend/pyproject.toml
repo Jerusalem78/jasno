@@ -11,6 +11,7 @@ dependencies = [
     "fastapi>=0.165.0",
     "google-auth>=2.40.0",
     "pwdlib[argon2]>=0.4.2",
+    "requests>=2.32.3",
     "pydantic-settings>=2.16.3",
     "pyjwt>=2.15.1",
     "sqladmin[auth]>=0.33.0",
