@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from core.enums import PartOfSpeechEnum
+from core.enums import PartOfSpeechEnum, WordLearningStatus
 
 
 class WordCreate(BaseModel):
@@ -25,6 +25,21 @@ class WordUpdate(BaseModel):
 
 class WordRead(WordCreate):
     id: int
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class WordAnswerCreate(BaseModel):
+    is_correct: bool
+
+
+class UserWordRead(BaseModel):
+    word: WordRead
+    status: WordLearningStatus
+    correct_streak: int
+    last_reviewed_at: datetime | None
     created_at: datetime
     updated_at: datetime
 

@@ -12,7 +12,7 @@ from authentication.models import RevokedTokenOrm
 from courses.models import CourseOrm
 from lessons.models import LessonOrm
 from tasks.models import TaskOrm
-from words.models import WordOrm
+from words.models import UserWordOrm, WordOrm
 from users.models import UserCourseOrm, UserOrm
 from authentication.security import verify_password
 
@@ -183,6 +183,31 @@ class WordAdmin(ModelView, model=WordOrm):
     ]
 
 
+class UserWordAdmin(ModelView, model=UserWordOrm):
+    name = "Слово пользователя"
+    name_plural = "Слова пользователей"
+    column_list = [
+        UserWordOrm.user_id,
+        UserWordOrm.word_id,
+        UserWordOrm.status,
+        UserWordOrm.correct_streak,
+        UserWordOrm.last_reviewed_at,
+    ]
+    column_sortable_list = [
+        UserWordOrm.user_id,
+        UserWordOrm.word_id,
+        UserWordOrm.status,
+    ]
+    form_include_pk = True
+    form_columns = [
+        UserWordOrm.user_id,
+        UserWordOrm.word_id,
+        UserWordOrm.status,
+        UserWordOrm.correct_streak,
+        UserWordOrm.last_reviewed_at,
+    ]
+
+
 def setup_admin(app) -> Admin:
     session_secret = sha256(f"{setting.SECRET_KEY}:sqladmin-session".encode()).hexdigest()
     admin = Admin(
@@ -202,6 +227,7 @@ def setup_admin(app) -> Admin:
         LessonAdmin,
         TaskAdmin,
         WordAdmin,
+        UserWordAdmin,
         RevokedTokenAdmin,
     ):
         admin.add_view(model_view)

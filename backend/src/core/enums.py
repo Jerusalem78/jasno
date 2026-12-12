@@ -39,3 +39,10 @@ class PartOfSpeechEnum(enum.Enum):
     PARTICLE = "particle"
     AUXILIARY_VERB = "auxiliary_verb"
     OTHER = "other"
+
+
+class WordLearningStatus(enum.Enum):
+    UNKNOWN = "unknown"
+    LEARNING = "learning"
+    REPETITION = "repetition"
+    LEARNED = "learned"
