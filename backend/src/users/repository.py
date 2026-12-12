@@ -1,6 +1,8 @@
-from core.repository import BaseRepository
 from sqlalchemy import select
+
 from core.exceptions import UserAlreadyExistsException
+from core.repository import BaseRepository
+
 
 class UserRepository(BaseRepository):
 

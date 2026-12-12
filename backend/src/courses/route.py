@@ -1,12 +1,11 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from core.database import get_db
 from authentication.security import get_current_user
+from core.database import get_db
 from courses.schemas import CourseCreate, CourseRead, CourseUpdate
 from courses.service import CourseService
 from users.models import UserOrm
-
 
 course_router = APIRouter(prefix="/courses", tags=["courses"])
 

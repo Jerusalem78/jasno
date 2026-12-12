@@ -1,8 +1,11 @@
-from core.database import Base, intpk, created_at_type, updated_at_type
-from sqlalchemy.orm import mapped_column, Mapped
-from sqlalchemy import ForeignKey
-from core.enums import LangEnum, UserRole
 from datetime import datetime
+
+from sqlalchemy import ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column
+
+from core.database import Base, created_at_type, intpk, updated_at_type
+from core.enums import LangEnum, UserRole
+
 
 class UserOrm(Base):
     __tablename__ = "users"

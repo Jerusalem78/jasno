@@ -1,13 +1,14 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
 from admin_panel import setup_admin
 from authentication.route import auth_router
-from users.route import user_router
+from core.settings import setting
 from courses.route import course_router
 from lessons.route import lesson_router
 from tasks.route import task_router
+from users.route import user_router
 from words.route import word_router
-from core.settings import setting
 
 app = FastAPI()
 app.add_middleware(

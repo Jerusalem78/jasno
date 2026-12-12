@@ -1,13 +1,19 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from authentication.security import get_current_user
 from core.database import get_db
 from core.enums import WordLearningStatus
 from users.models import UserOrm
-from words.schemas import UserWordRead, WordAnswerCreate, WordCreate, WordRead, WordUpdate
+from words.schemas import (
+    UserWordRead,
+    WordAnswerCreate,
+    WordCreate,
+    WordRead,
+    WordUpdate,
+)
 from words.service import WordService
 from words.user_service import UserWordService
-
 
 word_router = APIRouter(prefix="/words", tags=["words"])
 

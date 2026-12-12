@@ -1,13 +1,18 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.enums import UserRole
-from core.exceptions import CourseNotFoundException, Forbidden, LessonNotFoundException, UserNotFoundException
+from core.exceptions import (
+    CourseNotFoundException,
+    Forbidden,
+    LessonNotFoundException,
+    UserNotFoundException,
+)
+from core.pagination import DEFAULT_PAGE_SIZE
 from courses.models import CourseOrm
 from lessons.models import LessonOrm
 from lessons.repository import LessonRepository
 from lessons.schemas import LessonCreate, LessonRead, LessonUpdate
 from users.models import UserOrm
-from core.pagination import DEFAULT_PAGE_SIZE
 
 
 class LessonService:

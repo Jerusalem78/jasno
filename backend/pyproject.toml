@@ -17,4 +17,8 @@ dependencies = [
     "sqladmin[auth]>=0.33.0",
     "sqlalchemy[asyncio]>=2.1.9",
     "uvicorn>=0.54.0",
+    "ruff>=0.17.7",
 ]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]

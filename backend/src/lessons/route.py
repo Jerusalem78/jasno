@@ -1,16 +1,15 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from core.database import get_db
 from authentication.security import get_current_user
+from core.database import get_db
+from lessons.progress_schemas import LessonProgressRead
+from lessons.progress_service import LessonProgressService
 from lessons.schemas import LessonCreate, LessonRead, LessonUpdate
 from lessons.service import LessonService
-from lessons.progress_service import LessonProgressService
-from lessons.progress_schemas import LessonProgressRead
 from users.models import UserOrm
 from words.lesson_service import LessonWordService
 from words.schemas import LessonWordCreate, LessonWordRead
-
 
 lesson_router = APIRouter(prefix="/lessons", tags=["lessons"])
 

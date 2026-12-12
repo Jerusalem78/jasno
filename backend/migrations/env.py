@@ -8,21 +8,21 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = PROJECT_ROOT / "src"
 sys.path.insert(0, str(SRC_DIR))
 
-from core.database import Base  # noqa: E402
-from users.models import UserOrm  # noqa: E402,F401
-from users.models import UserCourseOrm  # noqa: E402,F401
-from courses.models import CourseOrm  # noqa: E402,F401
-from lessons.models import LessonOrm, UserLessonProgressOrm  # noqa: E402,F401
-from tasks.models import TaskOrm, UserTaskAttemptOrm  # noqa: E402,F401
-from words.models import LessonWordOrm, UserWordOrm, WordOrm  # noqa: E402,F401
-from authentication.models import RevokedTokenOrm  # noqa: E402,F401
-from core.settings import setting  # noqa: E402
-
+from authentication.models import RevokedTokenOrm  # noqa: F401
+from core.database import Base
+from core.settings import setting
+from courses.models import CourseOrm  # noqa: F401
+from lessons.models import LessonOrm, UserLessonProgressOrm  # noqa: F401
+from tasks.models import TaskOrm, UserTaskAttemptOrm  # noqa: F401
+from users.models import (
+    UserCourseOrm,  # noqa: F401
+    UserOrm,  # noqa: F401
+)
+from words.models import LessonWordOrm, UserWordOrm, WordOrm  # noqa: F401
 
 config = context.config
 

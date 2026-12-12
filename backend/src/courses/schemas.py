@@ -1,6 +1,9 @@
 from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, Field
+
 from core.enums import LangEnum, LevelEnum
+
 
 class CourseBase(BaseModel):
     title: str = Field(min_length=1, max_length=200)

@@ -1,10 +1,15 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from core.database import Base, intpk, created_at_type, updated_at_type
+from core.database import Base, created_at_type, intpk, updated_at_type
 from core.enums import PartOfSpeechEnum, WordLearningStatus
+
+if TYPE_CHECKING:
+    from lessons.models import LessonOrm
+
 
 class WordOrm(Base):
     __tablename__ = "words"

@@ -1,4 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from core.enums import UserRole
 from core.exceptions import Forbidden, UserNotFoundException, WordNotFoundException
 from core.pagination import DEFAULT_PAGE_SIZE

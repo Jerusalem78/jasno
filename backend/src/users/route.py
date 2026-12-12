@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends
-from users.service import UserService
-from users.schemas import UserRead, UserUpdate
 from sqlalchemy.ext.asyncio import AsyncSession
-from core.database import get_db
+
 from authentication.security import get_current_user
+from core.database import get_db
 from users.models import UserOrm
+from users.schemas import UserRead, UserUpdate
+from users.service import UserService
 
 user_router = APIRouter(prefix='/users',tags=["users"])
 

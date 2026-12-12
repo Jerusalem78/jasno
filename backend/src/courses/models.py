@@ -1,7 +1,14 @@
-from core.database import Base, intpk, updated_at_type,created_at_type
+from typing import TYPE_CHECKING
+
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from core.database import Base, created_at_type, intpk, updated_at_type
 from core.enums import LangEnum, LevelEnum
+
+if TYPE_CHECKING:
+    from lessons.models import LessonOrm
+
 
 class CourseOrm(Base):
 

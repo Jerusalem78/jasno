@@ -1,20 +1,20 @@
+import secrets
 from datetime import UTC, datetime
 
+from google.auth.transport import requests as google_requests
+from google.oauth2 import id_token
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from authentication.models import RevokedTokenOrm
+from authentication.schemas import LoginRequest, TokenRead
+from authentication.security import create_access_token, hash_password, verify_password
 from core.enums import UserRole
 from core.exceptions import InvalidCredentialsException, UserAlreadyExistsException
-from authentication.schemas import LoginRequest, TokenRead
-from authentication.models import RevokedTokenOrm
-from authentication.security import create_access_token, hash_password, verify_password
+from core.settings import setting
 from users.models import UserOrm
 from users.repository import UserRepository
 from users.schemas import UserCreate, UserRead
-from core.settings import setting
-from google.auth.transport import requests as google_requests
-from google.oauth2 import id_token
-import secrets
 
 
 class AuthenticationService:

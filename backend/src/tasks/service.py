@@ -1,15 +1,23 @@
-from core.exceptions import TaskNotFoundException, UserNotFoundException, Forbidden, LessonNotFoundException, CourseNotFoundException
-from tasks.repository import TaskRepository
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from core.enums import UserRole
+from core.exceptions import (
+    CourseNotFoundException,
+    Forbidden,
+    LessonNotFoundException,
+    TaskNotFoundException,
+    UserNotFoundException,
+)
+from core.pagination import DEFAULT_PAGE_SIZE
+from courses.models import CourseOrm
 from lessons.models import LessonOrm
 from lessons.repository import LessonRepository
-from courses.models import CourseOrm
-from users.repository import UserRepository
-from users.models import UserOrm
 from tasks.models import TaskOrm
-from sqlalchemy.ext.asyncio import AsyncSession
-from tasks.schemas import TaskRead, TaskCreate, TaskUpdate
-from core.pagination import DEFAULT_PAGE_SIZE
+from tasks.repository import TaskRepository
+from tasks.schemas import TaskCreate, TaskRead, TaskUpdate
+from users.models import UserOrm
+from users.repository import UserRepository
+
 
 class TaskService:
     def __init__(self, session: AsyncSession) -> None:

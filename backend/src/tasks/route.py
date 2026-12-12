@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from core.database import get_db
 from authentication.security import get_current_user
+from core.database import get_db
 from tasks.attempt_service import TaskAttemptService
 from tasks.schemas import (
     TaskAttemptCreate,
@@ -13,7 +13,6 @@ from tasks.schemas import (
 )
 from tasks.service import TaskService
 from users.models import UserOrm
-
 
 task_router = APIRouter(tags=["tasks"])
 

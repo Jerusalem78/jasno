@@ -1,10 +1,10 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.exceptions import UserNotFoundException
+from core.pagination import DEFAULT_PAGE_SIZE
 from users.models import UserOrm
 from users.repository import UserRepository
 from users.schemas import UserRead, UserUpdate
-from core.pagination import DEFAULT_PAGE_SIZE
 
 
 class UserService:

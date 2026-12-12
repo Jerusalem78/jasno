@@ -1,8 +1,13 @@
-from sqlalchemy import ForeignKey, Index, JSON
+from typing import TYPE_CHECKING
+
+from sqlalchemy import JSON, ForeignKey, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from core.database import Base, intpk, created_at_type, updated_at_type
+from core.database import Base, created_at_type, intpk, updated_at_type
 from core.enums import TaskType
+
+if TYPE_CHECKING:
+    from lessons.models import LessonOrm
 
 
 class TaskOrm(Base):

@@ -1,10 +1,17 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 
-from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import ForeignKey
-from core.database import Base, intpk, created_at_type, updated_at_type
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from core.database import Base, created_at_type, intpk, updated_at_type
 from core.enums import LessonProgressStatus
 from courses.models import CourseOrm
+
+if TYPE_CHECKING:
+    from tasks.models import TaskOrm
+    from words.models import LessonWordOrm
+
 
 class LessonOrm(Base):
 

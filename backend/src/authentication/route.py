@@ -8,9 +8,8 @@ from authentication.schemas import GoogleLoginRequest, LoginRequest, TokenRead
 from authentication.security import get_access_token_payload, get_current_user
 from authentication.service import AuthenticationService
 from core.database import get_db
-from users.schemas import UserCreate, UserRead
 from users.models import UserOrm
-
+from users.schemas import UserCreate, UserRead
 
 auth_router = APIRouter(prefix="/auth", tags=["authentication"])
 

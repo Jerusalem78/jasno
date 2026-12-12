@@ -4,16 +4,15 @@ Revision ID: d84a21c6f930
 Revises: c61e9d82a4bf
 Create Date: 2026-12-12
 """
-from typing import Sequence, Union
+from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
-
+from alembic import op
 
 revision: str = "d84a21c6f930"
-down_revision: Union[str, Sequence[str], None] = "c61e9d82a4bf"
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | Sequence[str] | None = "c61e9d82a4bf"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:

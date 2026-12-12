@@ -1,10 +1,11 @@
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-from sqlalchemy.orm import DeclarativeBase
-from core.settings import setting
-from typing import Annotated
-from sqlalchemy import func, DateTime
-from sqlalchemy.orm import mapped_column
 import datetime
+from typing import Annotated
+
+from sqlalchemy import DateTime, func
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.orm import DeclarativeBase, mapped_column
+
+from core.settings import setting
 
 engine = create_async_engine(
     setting.DATABASE_URL,

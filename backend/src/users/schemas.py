@@ -1,6 +1,8 @@
 from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
-from core.enums import LangEnum, LevelEnum
+
+from core.enums import LangEnum
 
 
 class UserBase(BaseModel):

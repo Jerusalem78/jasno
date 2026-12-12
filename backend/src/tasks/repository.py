@@ -1,6 +1,8 @@
-from core.repository import BaseRepository 
-from core.pagination import DEFAULT_PAGE_SIZE
 from sqlalchemy import select
+
+from core.pagination import DEFAULT_PAGE_SIZE
+from core.repository import BaseRepository
+
 
 class TaskRepository(BaseRepository):
 

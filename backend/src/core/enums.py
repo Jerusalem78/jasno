@@ -1,5 +1,6 @@
 import enum
 
+
 class LangEnum(enum.Enum):
 
     EN = "en"

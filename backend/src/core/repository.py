@@ -1,6 +1,8 @@
 from sqlalchemy import delete, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from core.pagination import DEFAULT_PAGE_SIZE
+
 
 class BaseRepository:
 
