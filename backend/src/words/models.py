@@ -23,6 +23,10 @@ class WordOrm(Base):
         back_populates="word",
         passive_deletes=True,
     )
+    lesson_links: Mapped[list["LessonWordOrm"]] = relationship(
+        back_populates="word",
+        passive_deletes=True,
+    )
 
 
 class UserWordOrm(Base):
@@ -46,3 +50,20 @@ class UserWordOrm(Base):
     updated_at: Mapped[updated_at_type]
 
     word: Mapped["WordOrm"] = relationship(back_populates="user_progress")
+
+
+class LessonWordOrm(Base):
+    __tablename__ = "lesson_words"
+
+    lesson_id: Mapped[int] = mapped_column(
+        ForeignKey("lessons.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    word_id: Mapped[int] = mapped_column(
+        ForeignKey("words.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    position: Mapped[int]
+
+    lesson: Mapped["LessonOrm"] = relationship(back_populates="word_links")
+    word: Mapped["WordOrm"] = relationship(back_populates="lesson_links")

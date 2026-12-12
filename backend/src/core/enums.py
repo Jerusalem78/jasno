@@ -46,3 +46,9 @@ class WordLearningStatus(enum.Enum):
     LEARNING = "learning"
     REPETITION = "repetition"
     LEARNED = "learned"
+
+
+class LessonProgressStatus(enum.Enum):
+    NOT_STARTED = "not_started"
+    IN_PROGRESS = "in_progress"
+    COMPLETED = "completed"

@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     SECRET_KEY : str
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     JWT_ALGORITHM : str = "HS256"
+    GOOGLE_CLIENT_ID: str = ""
+    CORS_ORIGINS: str = "http://localhost:8080,http://localhost:5173"
 
 
     @property

@@ -10,9 +10,9 @@ from core.enums import UserRole
 from core.settings import setting
 from authentication.models import RevokedTokenOrm
 from courses.models import CourseOrm
-from lessons.models import LessonOrm
+from lessons.models import LessonOrm, UserLessonProgressOrm
 from tasks.models import TaskOrm
-from words.models import UserWordOrm, WordOrm
+from words.models import LessonWordOrm, UserWordOrm, WordOrm
 from users.models import UserCourseOrm, UserOrm
 from authentication.security import verify_password
 
@@ -139,6 +139,31 @@ class LessonAdmin(ModelView, model=LessonOrm):
     form_columns = [LessonOrm.course_id, LessonOrm.title, LessonOrm.description, LessonOrm.position]
 
 
+class UserLessonProgressAdmin(ModelView, model=UserLessonProgressOrm):
+    name = "Прогресс по уроку"
+    name_plural = "Прогресс по урокам"
+    column_list = [
+        UserLessonProgressOrm.user_id,
+        UserLessonProgressOrm.lesson_id,
+        UserLessonProgressOrm.status,
+        UserLessonProgressOrm.started_at,
+        UserLessonProgressOrm.completed_at,
+    ]
+    column_sortable_list = [
+        UserLessonProgressOrm.user_id,
+        UserLessonProgressOrm.lesson_id,
+        UserLessonProgressOrm.status,
+    ]
+    form_include_pk = True
+    form_columns = [
+        UserLessonProgressOrm.user_id,
+        UserLessonProgressOrm.lesson_id,
+        UserLessonProgressOrm.status,
+        UserLessonProgressOrm.started_at,
+        UserLessonProgressOrm.completed_at,
+    ]
+
+
 class TaskAdmin(ModelView, model=TaskOrm):
     name = "Задание"
     name_plural = "Задания"
@@ -208,6 +233,27 @@ class UserWordAdmin(ModelView, model=UserWordOrm):
     ]
 
 
+class LessonWordAdmin(ModelView, model=LessonWordOrm):
+    name = "Слово урока"
+    name_plural = "Слова уроков"
+    column_list = [
+        LessonWordOrm.lesson_id,
+        LessonWordOrm.word_id,
+        LessonWordOrm.position,
+    ]
+    column_sortable_list = [
+        LessonWordOrm.lesson_id,
+        LessonWordOrm.word_id,
+        LessonWordOrm.position,
+    ]
+    form_include_pk = True
+    form_columns = [
+        LessonWordOrm.lesson_id,
+        LessonWordOrm.word_id,
+        LessonWordOrm.position,
+    ]
+
+
 def setup_admin(app) -> Admin:
     session_secret = sha256(f"{setting.SECRET_KEY}:sqladmin-session".encode()).hexdigest()
     admin = Admin(
@@ -225,9 +271,11 @@ def setup_admin(app) -> Admin:
         UserCourseAdmin,
         CourseAdmin,
         LessonAdmin,
+        UserLessonProgressAdmin,
         TaskAdmin,
         WordAdmin,
         UserWordAdmin,
+        LessonWordAdmin,
         RevokedTokenAdmin,
     ):
         admin.add_view(model_view)

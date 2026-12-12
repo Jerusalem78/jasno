@@ -1,13 +1,11 @@
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
-
 import jwt
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt.exceptions import InvalidTokenError
 from pwdlib import PasswordHash
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from core.database import get_db
 from core.exceptions import InactiveUserException, InvalidTokenException
 from core.settings import setting

@@ -23,11 +23,24 @@ word_learning_status = postgresql.ENUM(
     "REPETITION",
     "LEARNED",
     name="wordlearningstatus",
+    create_type=False,
 )
 
 
 def upgrade() -> None:
-    word_learning_status.create(op.get_bind(), checkfirst=True)
+    op.execute(
+        """
+        DO $$
+        BEGIN
+            CREATE TYPE wordlearningstatus AS ENUM (
+                'UNKNOWN', 'LEARNING', 'REPETITION', 'LEARNED'
+            );
+        EXCEPTION
+            WHEN duplicate_object THEN NULL;
+        END;
+        $$;
+        """
+    )
     op.create_table(
         "user_words",
         sa.Column("user_id", sa.Integer(), nullable=False),

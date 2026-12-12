@@ -11,6 +11,10 @@ from authentication.security import create_access_token, hash_password, verify_p
 from users.models import UserOrm
 from users.repository import UserRepository
 from users.schemas import UserCreate, UserRead
+from core.settings import setting
+from google.auth.transport import requests as google_requests
+from google.oauth2 import id_token
+import secrets
 
 
 class AuthenticationService:
@@ -39,6 +43,33 @@ class AuthenticationService:
         if not user.is_active:
             raise InvalidCredentialsException()
 
+        return TokenRead(access_token=create_access_token(user.id))
+
+    async def login_with_google(self, credential: str) -> TokenRead:
+        if not setting.GOOGLE_CLIENT_ID:
+            raise InvalidCredentialsException()
+        try:
+            identity = id_token.verify_oauth2_token(
+                credential, google_requests.Request(), setting.GOOGLE_CLIENT_ID
+            )
+        except ValueError as exc:
+            raise InvalidCredentialsException() from exc
+        email = identity.get("email", "").lower()
+        if not email or identity.get("email_verified") is not True:
+            raise InvalidCredentialsException()
+
+        user = await self.repository.get_by_email(email)
+        if user is None:
+            user = await self.repository.create(
+                email=email,
+                name=(identity.get("name") or email.split("@")[0])[:100],
+                password_hash=hash_password(secrets.token_urlsafe(48)),
+                role=UserRole.STUDENT,
+                email_verified_at=datetime.now(UTC),
+            )
+            await self.session.commit()
+        elif not user.is_active:
+            raise InvalidCredentialsException()
         return TokenRead(access_token=create_access_token(user.id))
 
     async def logout(self, jti: str, expires_at: datetime) -> None:

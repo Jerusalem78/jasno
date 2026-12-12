@@ -44,3 +44,15 @@ class UserWordRead(BaseModel):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class LessonWordCreate(BaseModel):
+    word_id: int = Field(gt=0)
+    position: int = Field(ge=1)
+
+
+class LessonWordRead(BaseModel):
+    word: WordRead
+    position: int
+
+    model_config = ConfigDict(from_attributes=True)

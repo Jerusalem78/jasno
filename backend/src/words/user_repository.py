@@ -1,7 +1,6 @@
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from core.enums import WordLearningStatus
 from core.pagination import DEFAULT_PAGE_SIZE
 from words.models import UserWordOrm

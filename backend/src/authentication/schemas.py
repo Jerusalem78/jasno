@@ -8,6 +8,10 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+class GoogleLoginRequest(BaseModel):
+    credential: str = Field(min_length=1)
+
+
 class TokenRead(BaseModel):
     access_token: str
     token_type: Literal["bearer"] = "bearer"
