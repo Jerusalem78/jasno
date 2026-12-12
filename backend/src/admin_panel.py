@@ -12,6 +12,7 @@ from authentication.models import RevokedTokenOrm
 from courses.models import CourseOrm
 from lessons.models import LessonOrm
 from tasks.models import TaskOrm
+from words.models import WordOrm
 from users.models import UserCourseOrm, UserOrm
 from authentication.security import verify_password
 
@@ -86,6 +87,8 @@ class UserCourseAdmin(ModelView, model=UserCourseOrm):
     name_plural = "Записи на курсы"
     column_list = [UserCourseOrm.user_id, UserCourseOrm.course_id]
     column_sortable_list = [UserCourseOrm.user_id, UserCourseOrm.course_id]
+    form_include_pk = True
+    form_columns = [UserCourseOrm.user_id, UserCourseOrm.course_id]
 
 
 class RevokedTokenAdmin(ModelView, model=RevokedTokenOrm):
@@ -158,12 +161,34 @@ class TaskAdmin(ModelView, model=TaskOrm):
     ]
 
 
+class WordAdmin(ModelView, model=WordOrm):
+    name = "Слово"
+    name_plural = "Слова"
+    column_list = [
+        WordOrm.id,
+        WordOrm.word,
+        WordOrm.translation,
+        WordOrm.transcription,
+        WordOrm.part_of_speech,
+    ]
+    column_searchable_list = [WordOrm.word, WordOrm.translation]
+    column_sortable_list = [WordOrm.id, WordOrm.word, WordOrm.translation]
+    form_columns = [
+        WordOrm.word,
+        WordOrm.translation,
+        WordOrm.transcription,
+        WordOrm.part_of_speech,
+        WordOrm.example,
+        WordOrm.example_translation,
+    ]
+
+
 def setup_admin(app) -> Admin:
     session_secret = sha256(f"{setting.SECRET_KEY}:sqladmin-session".encode()).hexdigest()
     admin = Admin(
         app,
         engine,
-        title="Ясно — администрирование",
+        title="Ясно",
         authentication_backend=AdminAuthentication(
             secret_key=session_secret,
             https_only=not setting.DEBUG,
@@ -176,6 +201,7 @@ def setup_admin(app) -> Admin:
         CourseAdmin,
         LessonAdmin,
         TaskAdmin,
+        WordAdmin,
         RevokedTokenAdmin,
     ):
         admin.add_view(model_view)

@@ -22,3 +22,20 @@ class TaskType(enum.Enum):
     MULTIPLE_CHOICE = "multiple_choice"
     LISTENING = "listening"
     FILL_GAP = "fill_gap"
+
+
+class PartOfSpeechEnum(enum.Enum):
+    NOUN = "noun"
+    VERB = "verb"
+    ADJECTIVE = "adjective"
+    ADVERB = "adverb"
+    PRONOUN = "pronoun"
+    PREPOSITION = "preposition"
+    CONJUNCTION = "conjunction"
+    ARTICLE = "article"
+    DETERMINER = "determiner"
+    NUMERAL = "numeral"
+    INTERJECTION = "interjection"
+    PARTICLE = "particle"
+    AUXILIARY_VERB = "auxiliary_verb"
+    OTHER = "other"

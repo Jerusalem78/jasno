@@ -1,0 +1,31 @@
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from core.enums import PartOfSpeechEnum
+
+
+class WordCreate(BaseModel):
+    word: str = Field(min_length=1, max_length=200)
+    translation: str = Field(min_length=1, max_length=500)
+    transcription: str | None = Field(default=None, max_length=200)
+    part_of_speech: PartOfSpeechEnum | None = None
+    example: str | None = None
+    example_translation: str | None = None
+
+
+class WordUpdate(BaseModel):
+    word: str | None = Field(default=None, min_length=1, max_length=200)
+    translation: str | None = Field(default=None, min_length=1, max_length=500)
+    transcription: str | None = Field(default=None, max_length=200)
+    part_of_speech: PartOfSpeechEnum | None = None
+    example: str | None = None
+    example_translation: str | None = None
+
+
+class WordRead(WordCreate):
+    id: int
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
