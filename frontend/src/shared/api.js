@@ -37,6 +37,7 @@ export const api = {
   googleLogin: (credential) => apiRequest('/auth/google', { method: 'POST', body: JSON.stringify({ credential }) }),
   logout: () => apiRequest('/auth/logout', { method: 'POST' }),
   profile: () => apiRequest('/users/me'),
+  updateProfile: (data) => apiRequest('/users/me', { method: 'PATCH', body: JSON.stringify(data) }),
   courses: () => apiRequest('/courses?offset=0&limit=100'),
   course: (courseId) => apiRequest(`/courses/${courseId}`),
   myCourses: () => apiRequest('/courses/me'),

@@ -382,6 +382,36 @@ img { display: block; }
 .auth-switch button { padding: 4px; border: 0; background: transparent; color: var(--muted); font: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .auth-footer { width: min(100%, 1330px); margin: 0 auto; padding: 16px 0; color: var(--muted); font-size: 10px; text-align: left; }
 
+/* Profile page */
+.profile-layout { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: start; gap: 20px; }
+.profile-card-head { display: flex; align-items: center; gap: 16px; }
+.profile-avatar { width: 64px; height: 64px; flex: 0 0 64px; border-radius: 50%; background: var(--lavender); color: var(--purple); display: grid; place-items: center; font-size: 24px; font-weight: 600; }
+.profile-identity { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.profile-identity strong { color: var(--ink); font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
+.profile-identity small { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.profile-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.profile-badge { padding: 6px 12px; border-radius: 100px; background: var(--lavender); color: var(--purple); font-size: 12px; font-weight: 600; }
+.profile-badge.muted { background: #f4f4fb; color: var(--muted); }
+.profile-facts { display: flex; flex-direction: column; margin-top: 20px; }
+.profile-fact { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--border); font-size: 13px; }
+.profile-fact span:first-child { color: var(--muted); }
+.profile-fact span:last-child { color: var(--ink); font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+.profile-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.profile-actions .button, .profile-secondary-button { min-height: 44px; font-size: 14px; }
+.profile-actions .button:disabled, .profile-secondary-button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.profile-secondary-button { padding: 0 18px; border: 1px solid var(--border); border-radius: 12px; background: #fff; color: var(--muted); font-weight: 600; transition: background .18s ease, border-color .18s ease; }
+.profile-secondary-button:not(:disabled):hover { background: #f7f8fc; border-color: #d9dbea; }
+.profile-form { display: flex; flex-direction: column; gap: 16px; }
+.profile-field { display: flex; flex-direction: column; gap: 7px; color: var(--ink); font-size: 12px; font-weight: 600; }
+.profile-field > input, .profile-field > select { width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid var(--border); border-radius: 12px; background: #fff; color: var(--ink); font: 400 14px/1.4 Inter, Arial, sans-serif; outline: 0; }
+.profile-field > input:focus, .profile-field > select:focus { border-color: #8985ec; box-shadow: 0 0 0 3px rgba(85, 81, 217, .1); }
+.profile-field > small { color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.5; }
+.profile-goal-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.profile-goal-presets button { min-height: 34px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 100px; background: #fff; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; }
+.profile-goal-presets button.selected { border-color: var(--purple); background: var(--lavender); color: var(--purple); }
+.profile-notice { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--lavender); color: var(--purple); font-size: 12px; line-height: 1.5; }
+.profile-notice.error { background: #fdf3f5; color: #a53d50; }
+
 @media (max-width: 1100px) {
   .page-width { padding-left: 48px; padding-right: 48px; }
   .hero-content { grid-template-columns: minmax(0, 1fr) minmax(390px, .95fr); gap: 32px; }
@@ -459,6 +489,9 @@ img { display: block; }
   .dashboard-primary-column, .dashboard-secondary-column { gap: 20px; }
   .dashboard-card { padding: 20px; border-radius: 24px; }
   .dashboard-card-heading h2 { font-size: 23px; }
+  .profile-layout { grid-template-columns: 1fr; gap: 16px; }
+  .profile-actions { flex-direction: column; align-items: stretch; }
+  .profile-actions .button, .profile-secondary-button { width: 100%; }
   .course-picker { align-items: stretch; flex-direction: column; }
   .course-picker select { min-width: 0; width: 100%; }
   .progress-metrics { gap: 7px; }

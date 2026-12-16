@@ -7,6 +7,7 @@ import LessonTasksPage from '../pages/lesson-tasks/ui/LessonTasksPage.vue'
 import TodayPage from '../pages/today/ui/TodayPage.vue'
 import WordCatalogPage from '../pages/word-catalog/ui/WordCatalogPage.vue'
 import MyWordsPage from '../pages/my-words/ui/MyWordsPage.vue'
+import ProfilePage from '../pages/profile/ui/ProfilePage.vue'
 
 const currentPath = ref(window.location.pathname)
 const currentRoute = computed(() => {
@@ -17,6 +18,7 @@ const currentRoute = computed(() => {
   if (currentPath.value === '/today') return { page: 'today' }
   if (currentPath.value === '/words') return { page: 'word-catalog' }
   if (currentPath.value === '/my-words') return { page: 'my-words' }
+  if (currentPath.value === '/profile') return { page: 'profile' }
   if (currentPath.value === '/login') return { page: 'login' }
   if (currentPath.value === '/register') return { page: 'register' }
   return { page: 'landing' }
@@ -43,6 +45,7 @@ onUnmounted(() => window.removeEventListener('popstate', syncPath))
   <TodayPage v-else-if="currentRoute.page === 'today'" @navigate="navigate" />
   <WordCatalogPage v-else-if="currentRoute.page === 'word-catalog'" @navigate="navigate" />
   <MyWordsPage v-else-if="currentRoute.page === 'my-words'" @navigate="navigate" />
+  <ProfilePage v-else-if="currentRoute.page === 'profile'" @navigate="navigate" />
   <LessonPage v-else-if="currentRoute.page === 'lesson'" :lesson-id="currentRoute.lessonId" @navigate="navigate" />
   <LessonTasksPage v-else-if="currentRoute.page === 'lesson-tasks'" :lesson-id="currentRoute.lessonId" @navigate="navigate" />
   <LandingPage v-else @navigate="navigate" />

@@ -1,7 +1,8 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useTodayProgress } from '../../../features/today-progress/model/useTodayProgress.js'
 import { api, clearAccessToken, getAccessToken } from '../../../shared/api.js'
+import { takeDashboardSection } from '../../../shared/dashboard-section.js'
 import DashboardNavigation from '../../../widgets/dashboard-navigation/ui/DashboardNavigation.vue'
 
 const emit = defineEmits(['navigate'])
@@ -83,6 +84,13 @@ async function loadDashboard() {
   dashboardReady.value = true
   dashboardLoading.value = false
   if (selectedCourseId.value) await loadCourseData()
+
+  const pendingSection = takeDashboardSection()
+  if (pendingSection) {
+    activeDashboardSection.value = pendingSection
+    await nextTick()
+    document.getElementById(pendingSection)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 }
 
 async function loadCourseData() {
@@ -257,7 +265,7 @@ function navigateTo(view) { emit('navigate', view) }
           </div>
         </section>
 
-        <section id="profile-card" class="profile-summary"><span class="avatar-button">{{ displayInitial }}</span><span><strong>{{ displayName }}</strong><small>{{ profile?.email }} · цель {{ profile?.daily_goal_minutes || 15 }} мин/день · {{ profile?.native_language || 'ru' }}</small></span><button type="button" @click="signOut">Выйти</button></section>
+        <section id="profile-card" class="profile-summary"><span class="avatar-button">{{ displayInitial }}</span><span><strong>{{ displayName }}</strong><small>{{ profile?.email }} · цель {{ profile?.daily_goal_minutes || 15 }} мин/день · {{ profile?.native_language || 'ru' }}</small></span><button type="button" @click="navigateTo('/profile')">Редактировать</button><button type="button" @click="signOut">Выйти</button></section>
       </template>
     </div>
   </main>

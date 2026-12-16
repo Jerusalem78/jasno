@@ -16,7 +16,7 @@ app.add_middleware(
     allow_origins=[origin.strip() for origin in setting.CORS_ORIGINS.split(",") if origin.strip()],
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["*"],
 )
 
 app.include_router(auth_router)
