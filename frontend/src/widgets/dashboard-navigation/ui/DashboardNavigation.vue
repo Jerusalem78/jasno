@@ -10,7 +10,7 @@ const sections = [
   { id: 'today', label: 'Сегодня', icon: '/figma/house.svg' },
   { id: 'skills', label: 'Навыки', icon: '/figma/chart-combined.svg' },
   { id: 'review', label: 'Повторение', icon: '/figma/repeat-dashboard.svg' },
-  { id: 'tasks', label: 'Уроки', icon: '/figma/book-open.svg' },
+  { id: 'tasks', label: 'Уроки', icon: '/figma/book-open.svg', route: '/lessons' },
   { id: 'progress', label: 'Прогресс', icon: '/figma/chart-line.svg' },
   { id: 'profile', label: 'Профиль', icon: '/figma/user-round.svg', route: '/profile' },
 ]

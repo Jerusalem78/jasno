@@ -207,6 +207,7 @@ function navigateTo(view) { emit('navigate', view) }
                 <a class="button button-primary dashboard-wide-button" :href="`/lessons/${activeLesson.id}`" @click.prevent="openLesson(activeLesson.id)">
                   Открыть урок <img src="/figma/arrow-right.svg" alt="" />
                 </a>
+                <a class="word-catalog-page-link" href="/lessons" @click.prevent="navigateTo('/lessons')">Все уроки курса →</a>
               </template>
             </section>
 
