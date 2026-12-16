@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import ForeignKey
+from sqlalchemy import DateTime, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
 from core.database import Base, created_at_type, intpk, updated_at_type
@@ -21,7 +21,10 @@ class UserOrm(Base):
     is_active : Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[created_at_type]
     updated_at: Mapped[updated_at_type]
-    email_verified_at : Mapped[datetime | None]
+    email_verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
 
     def __str__(self) -> str:
         return str(self.id)
