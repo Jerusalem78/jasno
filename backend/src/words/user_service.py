@@ -63,6 +63,7 @@ class UserWordService:
         if progress is None:
             raise UserWordNotFoundException()
 
+        progress.review_count += 1
         progress.last_reviewed_at = datetime.now(UTC)
         if data.is_correct:
             if progress.status == WordLearningStatus.UNKNOWN:

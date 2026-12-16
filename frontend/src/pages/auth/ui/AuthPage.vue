@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import GoogleAuthButton from '../../../features/google-auth/ui/GoogleAuthButton.vue'
 import BrandLogo from '../../../shared/ui/BrandLogo.vue'
 import AuthIntro from '../../../widgets/auth-intro/ui/AuthIntro.vue'
+import { api, saveAccessToken } from '../../../shared/api.js'
 
 const props = defineProps({ mode: { type: String, default: 'login' } })
 const emit = defineEmits(['navigate'])
@@ -24,14 +25,8 @@ async function requestAuth(intent, credential) {
     authBusy.value = true
     authNotice.value = ''
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/auth/google`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ credential }),
-      })
-      if (!response.ok) throw new Error('Не удалось войти через Google. Проверьте настройки и попробуйте снова.')
-      const token = await response.json()
-      localStorage.setItem('jasno_access_token', token.access_token)
+      const token = await api.googleLogin(credential)
+      saveAccessToken(token.access_token)
       navigateTo('today')
     } catch (error) {
       authNotice.value = error.message || 'Ошибка входа через Google.'
@@ -40,7 +35,22 @@ async function requestAuth(intent, credential) {
     }
     return
   }
-  if (intent === 'email-login' || intent === 'register') authNotice.value = 'Вход по почте пока не подключён к API.'
+  if (intent !== 'email-login' && intent !== 'register') return
+
+  authBusy.value = true
+  authNotice.value = ''
+  try {
+    if (intent === 'register') {
+      await api.register({ name: authForm.value.name, email: authForm.value.email, password: authForm.value.password })
+    }
+    const token = await api.login({ email: authForm.value.email, password: authForm.value.password })
+    saveAccessToken(token.access_token)
+    navigateTo('today')
+  } catch (error) {
+    authNotice.value = error.message || 'Не удалось выполнить вход.'
+  } finally {
+    authBusy.value = false
+  }
 }
 </script>
 <template>

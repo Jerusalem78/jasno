@@ -1,50 +1,46 @@
 import { computed, onMounted, ref } from 'vue'
-import { vocabulary } from '../../../entities/learning/model/demo-data.js'
+import { api } from '../../../shared/api.js'
 
 export function useTodayProgress() {
-  const completedTasks = ref([])
-  const reviewedWords = ref([])
+  const words = ref([])
+  const wordsLoading = ref(true)
+  const wordsError = ref('')
   const showTranslation = ref(false)
-  const goalComplete = ref(false)
 
-  const visibleWords = computed(() => vocabulary.filter((_, index) => !reviewedWords.value.includes(index)))
-  const completedCount = computed(() => completedTasks.value.length)
-  const nextWord = computed(() => visibleWords.value[0] || vocabulary[0])
-  const remainingWords = computed(() => visibleWords.value.length)
+  const dueWords = computed(() => words.value.filter((item) => item.status !== 'learned'))
+  const nextWord = computed(() => dueWords.value[0]?.word || null)
+  const learnedWords = computed(() => words.value.filter((item) => item.status === 'learned').length)
 
-  onMounted(() => {
+  onMounted(async () => {
     try {
-      completedTasks.value = JSON.parse(localStorage.getItem('jasno:today:completed') || '[]')
-      reviewedWords.value = JSON.parse(localStorage.getItem('jasno:today:reviewed') || '[]')
-      goalComplete.value = localStorage.getItem('jasno:today:goal') === 'true'
-    } catch {
-      completedTasks.value = []
-      reviewedWords.value = []
+      words.value = await api.words()
+    } catch (error) {
+      wordsError.value = error.message
     }
+    wordsLoading.value = false
   })
 
-  function toggleTask(index) {
-    completedTasks.value = completedTasks.value.includes(index)
-      ? completedTasks.value.filter((task) => task !== index)
-      : [...completedTasks.value, index]
-    localStorage.setItem('jasno:today:completed', JSON.stringify(completedTasks.value))
-  }
-
-  function markWordReviewed(remembered) {
-    const index = vocabulary.indexOf(nextWord.value)
-    if (!remembered) {
+  async function markWordReviewed(remembered) {
+    const currentWord = dueWords.value[0]
+    if (!currentWord) return
+    try {
+      const updated = await api.answerWord(currentWord.word.id, remembered)
+      words.value = words.value.map((item) => item.word.id === updated.word.id ? updated : item)
+      wordsError.value = ''
       showTranslation.value = false
-      return
+    } catch (error) {
+      wordsError.value = error.message
     }
-    if (!reviewedWords.value.includes(index)) reviewedWords.value = [...reviewedWords.value, index]
-    localStorage.setItem('jasno:today:reviewed', JSON.stringify(reviewedWords.value))
-    showTranslation.value = false
   }
 
-  function toggleGoal() {
-    goalComplete.value = !goalComplete.value
-    localStorage.setItem('jasno:today:goal', String(goalComplete.value))
+  return {
+    words,
+    wordsLoading,
+    wordsError,
+    showTranslation,
+    dueWords,
+    nextWord,
+    learnedWords,
+    markWordReviewed,
   }
-
-  return { completedTasks, reviewedWords, showTranslation, goalComplete, completedCount, nextWord, remainingWords, toggleTask, markWordReviewed, toggleGoal }
 }

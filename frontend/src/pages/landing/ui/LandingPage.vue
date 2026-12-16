@@ -1,14 +1,78 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { benefits, learningSteps, previewTasks, questions, skills } from '../../../entities/learning/model/demo-data.js'
+import { api, getAccessToken } from '../../../shared/api.js'
 import BrandLogo from '../../../shared/ui/BrandLogo.vue'
 
 const emit = defineEmits(['navigate'])
 const activeQuestion = ref(0)
 const menuOpen = ref(false)
+const isAuthenticated = ref(Boolean(getAccessToken()))
+const currentUser = ref(null)
+const nextLesson = ref(null)
+const nextCourse = ref(null)
+const nextLessonTaskCount = ref(0)
+const nextLessonMessage = ref('')
+const sessionLoading = ref(false)
 const tasks = previewTasks
 const steps = learningSteps
-function requestAuth(intent) { emit('navigate', intent === 'signup' ? 'register' : 'login') }
+const nextStepLabel = computed(() => nextLesson.value ? 'Открыть урок' : 'Мой кабинет')
+
+onMounted(loadLandingSession)
+
+async function loadLandingSession() {
+  if (!isAuthenticated.value) return
+  sessionLoading.value = true
+  const [profileResult, catalogResult, enrolledResult, lessonsResult, progressResult] = await Promise.allSettled([
+    api.profile(), api.courses(), api.myCourses(), api.lessons(), api.lessonProgress(),
+  ])
+  if (profileResult.status === 'fulfilled') currentUser.value = profileResult.value
+  const catalog = catalogResult.status === 'fulfilled' ? catalogResult.value.filter((course) => course.is_published) : []
+  const enrolled = enrolledResult.status === 'fulfilled' ? enrolledResult.value : []
+  const lessons = lessonsResult.status === 'fulfilled' ? lessonsResult.value : []
+  const progress = progressResult.status === 'fulfilled' ? progressResult.value : []
+
+  if (!getAccessToken()) {
+    isAuthenticated.value = false
+    currentUser.value = null
+    sessionLoading.value = false
+    return
+  }
+
+  const inProgressLessonIds = new Set(progress.filter((item) => item.status === 'in_progress').map((item) => item.lesson_id))
+  const inProgressLesson = lessons.find((lesson) => inProgressLessonIds.has(lesson.id))
+  nextCourse.value = enrolled.find((course) => course.id === inProgressLesson?.course_id)
+    || enrolled[0]
+    || catalog[0]
+    || null
+  if (nextCourse.value) {
+    const courseLessons = lessons
+      .filter((lesson) => lesson.course_id === nextCourse.value.id)
+      .sort((a, b) => a.position - b.position)
+    nextLesson.value = courseLessons.find((lesson) => progress.find((item) => item.lesson_id === lesson.id)?.status === 'in_progress')
+      || courseLessons.find((lesson) => progress.find((item) => item.lesson_id === lesson.id)?.status !== 'completed')
+      || null
+    if (!courseLessons.length) nextLessonMessage.value = 'В этом курсе пока нет уроков.'
+    else if (!nextLesson.value) nextLessonMessage.value = 'Вы завершили все уроки курса.'
+    if (nextLesson.value) {
+      try {
+        nextLessonTaskCount.value = (await api.lessonTasks(nextLesson.value.id)).length
+      } catch {
+        nextLessonTaskCount.value = 0
+      }
+    }
+  }
+  sessionLoading.value = false
+}
+
+function requestAuth(intent) {
+  if (isAuthenticated.value) openNextStep()
+  else emit('navigate', intent === 'signup' ? 'register' : 'login')
+}
+
+function openNextStep() {
+  emit('navigate', nextLesson.value ? `/lessons/${nextLesson.value.id}` : 'today')
+}
 </script>
 <template>
 <main>
@@ -20,7 +84,8 @@ function requestAuth(intent) { emit('navigate', intent === 'signup' ? 'register'
           <a href="#how-it-works">Как это работает</a>
           <a href="#questions">Вопросы</a>
         </nav>
-        <button class="text-button login-button" type="button" @click="requestAuth('login')">Войти</button>
+        <button v-if="!isAuthenticated" class="text-button login-button" type="button" @click="requestAuth('login')">Войти</button>
+        <button v-else class="text-button login-button" type="button" @click="openNextStep">Продолжить</button>
         <button class="menu-button" type="button" aria-label="Открыть меню" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
           <span></span><span></span><span></span>
         </button>
@@ -33,14 +98,36 @@ function requestAuth(intent) { emit('navigate', intent === 'signup' ? 'register'
           <p class="hero-description">Узнайте свои сильные стороны, не забывайте слова и двигайтесь вперёд между занятиями с преподавателем.</p>
           <div class="hero-action">
             <button class="button button-primary" type="button" @click="requestAuth('signup')">
-              Начать бесплатно <img src="/figma/arrow-right.svg" alt="" />
+              {{ isAuthenticated ? nextStepLabel : 'Начать бесплатно' }} <img src="/figma/arrow-right.svg" alt="" />
             </button>
-            <span>Тест за 3 минуты · Без банковской карты</span>
+            <span v-if="!isAuthenticated">Тест за 3 минуты · Без банковской карты</span>
+            <span v-else-if="sessionLoading">Загружаем ваш план…</span>
           </div>
           <p class="hero-trust"><img src="/figma/circle-check.svg" alt="" /> Ваш уровень. Ваш темп. Понятный план.</p>
         </div>
 
-        <div class="hero-preview">
+        <div v-if="isAuthenticated" class="hero-preview">
+          <div class="preview-kicker">ВАШ СЛЕДУЮЩИЙ ШАГ</div>
+          <article class="plan-card next-lesson-preview">
+            <div class="plan-topline"><span>{{ nextCourse?.title || 'ВАШ КУРС' }}</span><span class="streak-pill">{{ nextCourse?.level || 'Уровень не задан' }}</span></div>
+            <div class="plan-greeting">
+              <h2 v-if="nextLesson"><a class="next-lesson-title" :href="`/lessons/${nextLesson.id}`" @click.prevent="openNextStep">{{ nextLesson.title }}</a></h2>
+              <h2 v-else>{{ sessionLoading ? 'Загружаем урок…' : nextLessonMessage || 'Выберите курс для обучения' }}</h2>
+              <p>{{ nextLesson?.description || (nextLessonMessage ? 'Откройте кабинет, чтобы посмотреть другие курсы и прогресс.' : 'Перейдите в кабинет, чтобы добавить курс в свой план.') }}</p>
+            </div>
+            <div class="next-lesson-meta">
+              <span>{{ nextLesson ? `Урок ${nextLesson.position}` : 'Личный план' }}</span>
+              <span>{{ nextLesson ? `${nextLessonTaskCount} заданий` : 'Курсы и прогресс' }}</span>
+            </div>
+            <button class="button button-primary" type="button" @click="openNextStep">{{ nextLesson ? 'Перейти к уроку' : 'Открыть кабинет' }} <img src="/figma/arrow-right.svg" alt="" /></button>
+          </article>
+          <div class="preview-stats">
+            <div><strong>{{ currentUser?.name || 'Ваш план' }}</strong><span>Персональное обучение</span></div>
+            <div><strong>{{ currentUser?.daily_goal_minutes || 15 }} минут</strong><span>Ваша цель на день</span></div>
+          </div>
+        </div>
+
+        <div v-else class="hero-preview">
           <div class="preview-kicker">МЕНЬШЕ ХАОСА — БОЛЬШЕ ЯСНОСТИ</div>
           <div class="plan-card">
             <div class="plan-topline"><span>ЯСНО / СЕГОДНЯ</span><span class="streak-pill">7 дней подряд</span></div>
@@ -101,7 +188,7 @@ function requestAuth(intent) { emit('navigate', intent === 'signup' ? 'register'
           </div>
         </div>
 
-        <div class="showcase-block">
+        <div v-if="!isAuthenticated" class="showcase-block">
           <div class="section-heading">
             <span class="eyebrow">НЕ НАДО ДЕРЖАТЬ ВСЁ В ГОЛОВЕ</span>
             <h2>Ваш следующий шаг<br />уже на экране.</h2>
@@ -157,7 +244,7 @@ function requestAuth(intent) { emit('navigate', intent === 'signup' ? 'register'
         <span class="eyebrow">ПЕРВЫЙ ШАГ — САМЫЙ ВАЖНЫЙ</span>
         <h2>Пусть в английском<br />станет ясно.</h2>
         <p>Узнайте свой уровень и получите план на сегодня.</p>
-        <button class="button button-primary" type="button" @click="requestAuth('signup')">Начать бесплатно <img src="/figma/arrow-right.svg" alt="" /></button>
+        <button class="button button-primary" type="button" @click="requestAuth('signup')">{{ isAuthenticated ? nextStepLabel : 'Начать бесплатно' }} <img src="/figma/arrow-right.svg" alt="" /></button>
         <small>3 минуты на тест. И вы уже в пути.</small>
       </div>
     </section>

@@ -50,6 +50,7 @@ class UserWordOrm(Base):
         server_default=WordLearningStatus.UNKNOWN.name,
     )
     correct_streak: Mapped[int] = mapped_column(default=0, server_default="0")
+    review_count: Mapped[int] = mapped_column(default=0, server_default="0")
     last_reviewed_at: Mapped[datetime | None] = mapped_column(nullable=True)
     created_at: Mapped[created_at_type]
     updated_at: Mapped[updated_at_type]

@@ -1,3 +1,4 @@
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.enums import UserRole
@@ -7,9 +8,10 @@ from core.exceptions import (
     UserNotFoundException,
 )
 from core.pagination import DEFAULT_PAGE_SIZE
+from courses.models import CourseOrm
 from courses.repository import CourseRepository
 from courses.schemas import CourseCreate, CourseRead, CourseUpdate
-from users.models import UserOrm
+from users.models import UserCourseOrm, UserOrm
 
 
 class CourseService:
@@ -33,6 +35,34 @@ class CourseService:
             limit=limit,
         )
         return [CourseRead.model_validate(course) for course in courses]
+
+    async def get_my_courses(self, user_id: int) -> list[CourseRead]:
+        result = await self.session.scalars(
+            select(CourseOrm)
+            .join(UserCourseOrm, UserCourseOrm.course_id == CourseOrm.id)
+            .where(UserCourseOrm.user_id == user_id)
+            .order_by(CourseOrm.title)
+        )
+        return [CourseRead.model_validate(course) for course in result.all()]
+
+    async def enroll_user(self, course_id: int, user_id: int) -> CourseRead:
+        course = await self.repository.get_by_id(course_id)
+        if course is None:
+            raise CourseNotFoundException()
+        if not course.is_published and course.created_by_id != user_id:
+            raise CoursePermissionException()
+
+        enrollment = await self.session.get(UserCourseOrm, (user_id, course_id))
+        if enrollment is None:
+            self.session.add(UserCourseOrm(user_id=user_id, course_id=course_id))
+            await self.session.commit()
+        return CourseRead.model_validate(course)
+
+    async def unenroll_user(self, course_id: int, user_id: int) -> None:
+        enrollment = await self.session.get(UserCourseOrm, (user_id, course_id))
+        if enrollment is not None:
+            await self.session.delete(enrollment)
+            await self.session.commit()
 
     async def create_course(self, data: CourseCreate, user_id: int) -> CourseRead:
         await self._get_user(user_id)

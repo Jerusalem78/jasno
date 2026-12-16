@@ -39,6 +39,7 @@ class UserWordRead(BaseModel):
     word: WordRead
     status: WordLearningStatus
     correct_streak: int
+    review_count: int
     last_reviewed_at: datetime | None
     created_at: datetime
     updated_at: datetime

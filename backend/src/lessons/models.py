@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import ForeignKey
+from sqlalchemy import DateTime, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.database import Base, created_at_type, intpk, updated_at_type
@@ -53,8 +53,8 @@ class UserLessonProgressOrm(Base):
         default=LessonProgressStatus.NOT_STARTED,
         server_default=LessonProgressStatus.NOT_STARTED.name,
     )
-    started_at: Mapped[datetime | None] = mapped_column(nullable=True)
-    completed_at: Mapped[datetime | None] = mapped_column(nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[created_at_type]
     updated_at: Mapped[updated_at_type]
 

@@ -1,6 +1,6 @@
 # Ясно
 
-Ясно — приложение для изучения иностранных языков. Проект состоит из backend API на FastAPI и frontend на Vue 3. Сейчас backend содержит базовые операции для пользователей, курсов и уроков; интерфейс frontend пока использует демонстрационные данные.
+Ясно — приложение для изучения иностранных языков. Проект состоит из backend API на FastAPI и frontend на Vue 3. Frontend использует API для регистрации и входа, профиля, каталога курсов и уроков, а также словаря пользователя и отметок повторения.
 
 ## Структура проекта
 
@@ -90,6 +90,15 @@ npm run dev
 
 Vite выведет локальный адрес приложения в терминал.
 
+Для локального запуска через Vite укажи адрес backend в `frontend/.env.local`:
+
+```env
+VITE_API_URL=http://localhost:8000
+VITE_GOOGLE_CLIENT_ID=your-google-oauth-client-id.apps.googleusercontent.com
+```
+
+При запуске через Docker Compose миграции базы применяются автоматически перед запуском API. Адрес API задаётся корневой переменной `VITE_API_URL` (по умолчанию `http://localhost:8000`). Для авторизации API сохраняет access token в браузере и передаёт его в заголовке `Authorization: Bearer ...`.
+
 ## Доступные API-маршруты
 
 | Метод | Путь | Назначение |
@@ -101,22 +110,35 @@ Vite выведет локальный адрес приложения в тер
 | `PATCH` | `/users/me` | Обновить свой профиль (Bearer token) |
 | `DELETE` | `/users/me` | Удалить свой профиль (Bearer token) |
 | `GET` | `/courses?offset=0&limit=20` | Получить курсы начиная с позиции `offset` |
+| `GET` | `/courses/me` | Получить свои курсы (Bearer token) |
+| `POST` | `/courses/{course_id}/enroll` | Добавить опубликованный курс в свой план (Bearer token) |
+| `DELETE` | `/courses/{course_id}/enroll` | Убрать курс из своего плана (Bearer token) |
 | `GET` | `/courses/{course_id}` | Получить курс |
 | `POST` | `/courses` | Создать курс (Bearer token) |
 | `PATCH` | `/courses/{course_id}` | Изменить курс (Bearer token) |
 | `DELETE` | `/courses/{course_id}` | Удалить курс (Bearer token) |
 | `GET` | `/lessons?offset=0&limit=20` | Получить уроки начиная с позиции `offset` |
 | `GET` | `/lessons/{lesson_id}` | Получить урок |
+| `GET` | `/lessons/progress/me` | Получить прогресс по своим урокам (Bearer token) |
+| `POST` | `/lessons/{lesson_id}/progress/start` | Начать урок (Bearer token) |
+| `POST` | `/lessons/{lesson_id}/progress/complete` | Завершить урок (Bearer token) |
 | `POST` | `/lessons` | Создать урок (Bearer token) |
 | `PATCH` | `/lessons/{lesson_id}` | Изменить урок (Bearer token) |
 | `DELETE` | `/lessons/{lesson_id}` | Удалить урок (Bearer token) |
 | `GET` | `/tasks/{task_id}` | Получить задание |
 | `GET` | `/lessons/{lesson_id}/tasks?offset=0&limit=20` | Получить задания начиная с позиции `offset` |
+| `POST` | `/tasks/{task_id}/attempts` | Отправить ответ на задание (Bearer token) |
+| `GET` | `/tasks/{task_id}/attempts/me` | Получить свои ответы (Bearer token) |
 | `POST` | `/lessons/{lesson_id}/tasks` | Создать задание в уроке (Bearer token) |
 | `PATCH` | `/tasks/{task_id}` | Изменить задание (Bearer token) |
 | `DELETE` | `/tasks/{task_id}` | Удалить задание (Bearer token) |
+| `GET` | `/words/me` | Получить свой словарь (Bearer token) |
+| `POST` | `/words/{word_id}/save` | Сохранить слово (Bearer token) |
+| `POST` | `/words/{word_id}/answer` | Отправить результат повторения (Bearer token) |
 
 Для защищённых маршрутов передавай заголовок `Authorization: Bearer <access_token>`. Logout отзывает текущий access token; после выхода клиенту следует удалить его. Refresh-токенов пока нет.
+
+Для заданий frontend ожидает `content.options` для вариантов ответа. Значение ответа берётся из `value`, затем `id` или `text`; ключ поля можно задать через `content.answer_key` (по умолчанию `answer`). Для текстового ответа используется тот же ключ. Например, `content: {"options": [{"label": "cat", "value": "cat"}], "answer_key": "answer"}` сочетается с `correct_answer: {"answer": "cat"}`. Backend сравнивает присланный объект ответа с `correct_answer` целиком.
 
 ### Вход через Google
 
@@ -133,5 +155,6 @@ Vite выведет локальный адрес приложения в тер
 - Реализованы базовые модели, схемы, сервисы и CRUD-маршруты пользователей, курсов и уроков.
 - Для заданий подготовлены модель, схемы, сервис и CRUD-маршруты.
 - Регистрация и вход используют хеширование паролей Argon2 и JWT access tokens.
-- Прогресс обучения и повторение слов пока не реализованы.
-- Frontend отображает интерфейс с демонстрационными данными и пока не подключён к backend API.
+- Backend поддерживает прогресс уроков, ответы на задания и интервальное повторение слов.
+- Frontend регистрирует и авторизует пользователя через API, загружает профиль, курсы пользователя, уроки, задания, словарь и прогресс; слова можно добавить из каталога или страницы урока, ответы на задания и слова сохраняются через API.
+- Уровень берётся из выбранного курса, а показатели кабинета рассчитываются по фактическим попыткам и прогрессу уроков. Backend пока не хранит отдельные оценки по языковым навыкам и серию занятий.
