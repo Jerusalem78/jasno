@@ -1,7 +1,7 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { benefits, learningSteps, previewTasks, questions, skills } from '../../../entities/learning/model/demo-data.js'
-import { api, getAccessToken } from '../../../shared/api.js'
+import { api, clearAccessToken, getAccessToken } from '../../../shared/api.js'
 import BrandLogo from '../../../shared/ui/BrandLogo.vue'
 
 const emit = defineEmits(['navigate'])
@@ -14,11 +14,21 @@ const nextCourse = ref(null)
 const nextLessonTaskCount = ref(0)
 const nextLessonMessage = ref('')
 const sessionLoading = ref(false)
+const userMenuOpen = ref(false)
+const displayName = computed(() => currentUser.value?.name || 'Профиль')
 const tasks = previewTasks
 const steps = learningSteps
 const nextStepLabel = computed(() => nextLesson.value ? 'Открыть урок' : 'Мой кабинет')
 
-onMounted(loadLandingSession)
+function onDocumentClick(event) {
+  if (!event.target.closest?.('.user-menu')) userMenuOpen.value = false
+}
+
+onMounted(() => {
+  loadLandingSession()
+  document.addEventListener('click', onDocumentClick)
+})
+onUnmounted(() => document.removeEventListener('click', onDocumentClick))
 
 async function loadLandingSession() {
   if (!isAuthenticated.value) return
@@ -73,6 +83,21 @@ function requestAuth(intent) {
 function openNextStep() {
   emit('navigate', nextLesson.value ? `/lessons/${nextLesson.value.id}` : 'today')
 }
+
+function openCabinet() {
+  userMenuOpen.value = false
+  emit('navigate', 'today')
+}
+
+async function signOut() {
+  userMenuOpen.value = false
+  try { await api.logout() } catch { /* Local sign-out still works if the API is unavailable. */ }
+  clearAccessToken()
+  isAuthenticated.value = false
+  currentUser.value = null
+  nextLesson.value = null
+  nextCourse.value = null
+}
 </script>
 <template>
 <main>
@@ -85,7 +110,19 @@ function openNextStep() {
           <a href="#questions">Вопросы</a>
         </nav>
         <button v-if="!isAuthenticated" class="text-button login-button" type="button" @click="requestAuth('login')">Войти</button>
-        <button v-else class="text-button login-button" type="button" @click="openNextStep">Продолжить</button>
+        <div v-else class="user-menu" :class="{ 'menu-open': userMenuOpen }" @mouseleave="userMenuOpen = false">
+          <button
+            class="text-button login-button user-menu-trigger"
+            type="button"
+            aria-haspopup="true"
+            :aria-expanded="userMenuOpen"
+            @click="userMenuOpen = !userMenuOpen"
+          >{{ displayName }}</button>
+          <div class="user-menu-dropdown" role="menu">
+            <a href="/today" role="menuitem" @click.prevent="openCabinet">Мой кабинет</a>
+            <button type="button" role="menuitem" @click="signOut">Выйти</button>
+          </div>
+        </div>
         <button class="menu-button" type="button" aria-label="Открыть меню" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
           <span></span><span></span><span></span>
         </button>
