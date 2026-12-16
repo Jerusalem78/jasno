@@ -254,6 +254,11 @@ img { display: block; }
 .my-words-summary strong { color: var(--purple); font-size: 22px; }
 .my-words-summary span { color: var(--muted); font-size: 12px; }
 .saved-word-label { color: #28714c; font-size: 11px; white-space: nowrap; }
+.saved-word-progress { display: flex; flex: 0 0 auto; flex-direction: column; align-items: flex-end; gap: 4px; }
+.saved-word-progress small { color: var(--muted); font-size: 11px; line-height: 1.4; text-align: right; }
+.word-reset-button { min-height: 34px; margin-top: 4px; padding: 6px 12px; border: 1px solid #e3c5cd; border-radius: 9px; color: #a53d50; background: #fff; font: inherit; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.word-reset-button:hover { background: #fdf3f5; }
+.word-reset-button:disabled { opacity: .6; }
 .lesson-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; color: var(--purple); font-size: 12px; font-weight: 700; }
 .lesson-heading img { width: 20px; height: 20px; }
 .lesson-card h2 { margin: 0 0 10px; font-size: 20px; line-height: 1.35; font-weight: 400; }
@@ -441,6 +446,9 @@ img { display: block; }
   .learning-page-shell { padding: 20px 20px 40px; }
   .learning-page-card { padding: 22px; border-radius: 20px; }
   .learning-page-card h1 { font-size: 27px; }
+  .word-page-row { flex-wrap: wrap; }
+  .saved-word-progress { align-items: flex-start; width: 100%; }
+  .saved-word-progress small { text-align: left; }
   .lesson-detail-stats { flex-wrap: wrap; }
   .dashboard-header { margin-bottom: 20px; }
   .dashboard-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, 62px); gap: 6px; margin-bottom: 24px; }

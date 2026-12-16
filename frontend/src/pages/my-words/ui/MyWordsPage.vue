@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import BrandLogo from '../../../shared/ui/BrandLogo.vue'
 import { api, getAccessToken } from '../../../shared/api.js'
+import { formatWordAddedDate, repetitionsLeft } from '../../../entities/learning/model/word-progress.js'
 
 const emit = defineEmits(['navigate'])
 const words = ref([])
@@ -11,13 +12,6 @@ const removing = ref(new Set())
 const learnedCount = computed(() => words.value.filter((item) => item.status === 'learned').length)
 const pendingCount = computed(() => words.value.filter((item) => item.status !== 'learned').length)
 const totalReviews = computed(() => words.value.reduce((sum, item) => sum + (item.review_count || 0), 0))
-
-function repetitionsLeft(item) {
-  if (item.status === 'learned') return 0
-  if (item.status === 'unknown') return 8
-  if (item.status === 'learning') return 7
-  return Math.max(0, 6 - (item.correct_streak || 0))
-}
 
 onMounted(loadWords)
 
@@ -83,8 +77,9 @@ function navigateTo(page) { emit('navigate', page) }
             <span>{{ item.word.translation }}</span>
             <small>Повторено: {{ item.review_count || 0 }} раз</small>
             <small>{{ item.status === 'learned' ? 'Освоено · повторять больше не нужно' : `Осталось повторить: ${repetitionsLeft(item)} раз` }}</small>
+            <small v-if="formatWordAddedDate(item.created_at)">Добавлено: {{ formatWordAddedDate(item.created_at) }}</small>
           </div>
-          <button class="word-remove-button" type="button" :disabled="removing.has(item.word.id)" @click="removeWord(item.word.id)">{{ removing.has(item.word.id) ? 'Удаляем…' : 'Удалить' }}</button>
+          <button class="word-remove-button" type="button" :disabled="removing.has(item.word.id)" @click="removeWord(item.word.id)">{{ removing.has(item.word.id) ? 'Удаляем…' : 'Сбросить прогресс' }}</button>
         </article>
       </div>
       <div v-else-if="!loading" class="word-empty-state">
