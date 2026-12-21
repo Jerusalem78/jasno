@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from admin_panel import setup_admin
 from authentication.route import auth_router
@@ -26,6 +27,13 @@ app.include_router(lesson_router)
 app.include_router(task_router)
 app.include_router(word_router)
 admin = setup_admin(app)
+
+Instrumentator(
+    should_group_status_codes=False,
+    should_instrument_requests_inprogress=True,
+    inprogress_labels=True,
+    excluded_handlers=["/metrics", "/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json"],
+).instrument(app).expose(app, endpoint="/metrics", include_in_schema=False)
 
 
     

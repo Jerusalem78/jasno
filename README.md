@@ -15,6 +15,11 @@ backend/
     tasks/           модель и схемы заданий
 frontend/
   src/               приложение Vue и страницы интерфейса
+observability/
+  prometheus/        конфигурация сбора метрик backend
+  loki/              конфигурация хранилища логов
+  promtail/          конфигурация сбора логов Docker-контейнеров
+  grafana/           datasources и готовый дашборд (provisioning)
 ```
 
 Связи контента: `courses → lessons → tasks`. В базе также предусмотрена таблица связи `user_courses` для выбора пользователем нескольких курсов.
@@ -98,6 +103,52 @@ VITE_GOOGLE_CLIENT_ID=your-google-oauth-client-id.apps.googleusercontent.com
 ```
 
 При запуске через Docker Compose миграции базы применяются автоматически перед запуском API. Адрес API задаётся корневой переменной `VITE_API_URL` (по умолчанию `http://localhost:8000`). Для авторизации API сохраняет access token в браузере и передаёт его в заголовке `Authorization: Bearer ...`.
+
+## Мониторинг: Prometheus, Loki, Grafana
+
+В `docker-compose.yml` добавлен стек наблюдаемости. Он поднимается вместе с остальными сервисами:
+
+```powershell
+docker compose up -d --build
+```
+
+| Сервис | Адрес | Назначение |
+|---|---|---|
+| Grafana | `http://localhost:3000` | дашборды и просмотр логов |
+| Prometheus | `http://localhost:9090` | метрики, список целей (`/targets`) |
+| Loki | `http://localhost:3100` | API хранилища логов |
+| Promtail | — | читает логи Docker-контейнеров и отправляет их в Loki |
+| Backend `/metrics` | `http://localhost:8000/metrics` | метрики в формате Prometheus |
+
+Логин Grafana по умолчанию — `admin` / `admin`; значения задаются переменными `GRAFANA_ADMIN_USER` и `GRAFANA_ADMIN_PASSWORD` в корневом `.env`.
+
+### Как это устроено
+
+1. Backend инструментирован библиотекой `prometheus-fastapi-instrumentator`: на `/metrics` публикуются счётчики и гистограммы HTTP-запросов (`http_requests_total`, `http_request_duration_seconds`, `http_requests_inprogress`).
+2. Prometheus каждые 15 секунд опрашивает `backend:8000/metrics` (см. `observability/prometheus/prometheus.yml`).
+3. Promtail через Docker API находит контейнеры проекта, читает их stdout/stderr и отправляет строки в Loki с метками `service`, `container`, `project`, `stream`.
+4. Grafana при старте автоматически подключает datasources Prometheus и Loki и загружает дашборд **Jasno — API & Logs** (папка `Jasno`).
+
+### Что посмотреть в Grafana
+
+Открой `Dashboards → Jasno → Jasno — API & Logs`:
+
+- RPS, доля ответов 5xx, p95 задержки и число запросов в обработке;
+- график запросов по маршрутам и перцентили задержки (p50/p95/p99);
+- объём логов по сервисам и живой поток логов backend.
+
+Полезные запросы в разделе **Explore**:
+
+- метрики: `sum by (handler) (rate(http_requests_total[5m]))`;
+- логи: `{service="backend"}` — все логи API; `{service="backend"} |= "ERROR"` — только ошибки.
+
+Чтобы сгенерировать данные, достаточно открыть приложение или выполнить запрос к API, например `curl http://localhost:8000/courses`.
+
+> Promtail объявлен Grafana устаревшим (end of life) — для новых проектов вместо него используют Grafana Alloy. Здесь Promtail оставлен как самый простой способ увидеть, как логи попадают в Loki.
+
+### Ошибки плагинов в логах Grafana
+
+Grafana 12+ при старте докачивает набор плагинов с `grafana.com`. Если сети до каталога плагинов нет или она медленная, в логах появляются сообщения вида `Failed to get plugin info ... context deadline exceeded`. Для Prometheus и Loki эти плагины не нужны (это core-плагины), поэтому в compose предустановка отключена: `GF_PLUGINS_PREINSTALL_DISABLED=true`, а также отключены проверки обновлений. Сообщения `provisioning.plugins ... no such file or directory` безвредны — для них добавлены пустые каталоги `provisioning/plugins` и `provisioning/alerting`.
 
 ## Доступные API-маршруты
 
