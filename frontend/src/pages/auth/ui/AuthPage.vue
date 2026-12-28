@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import GoogleAuthButton from '../../../features/google-auth/ui/GoogleAuthButton.vue'
 import BrandLogo from '../../../shared/ui/BrandLogo.vue'
 import AuthIntro from '../../../widgets/auth-intro/ui/AuthIntro.vue'
+import { api, saveAccessToken } from '../../../shared/api.js'
 
 const props = defineProps({ mode: { type: String, default: 'login' } })
 const emit = defineEmits(['navigate'])
@@ -10,6 +11,7 @@ const currentView = computed(() => props.mode)
 const authNotice = ref('')
 const showPassword = ref(false)
 const authForm = ref({ name: '', email: '', password: '', acceptedTerms: false })
+const authBusy = ref(false)
 
 watch(() => props.mode, () => { authNotice.value = '' })
 
@@ -17,10 +19,38 @@ function navigateTo(view) {
   emit('navigate', view)
 }
 
-function requestAuth(intent) {
+async function requestAuth(intent, credential) {
   window.dispatchEvent(new CustomEvent('jasno:auth', { detail: { intent, flow: props.mode } }))
-  if (intent === 'google') authNotice.value = 'Вход через Google подключим после настройки авторизации.'
-  if (intent === 'email-login' || intent === 'register') navigateTo('today')
+  if (intent === 'google' && credential) {
+    authBusy.value = true
+    authNotice.value = ''
+    try {
+      const token = await api.googleLogin(credential)
+      saveAccessToken(token.access_token)
+      navigateTo('today')
+    } catch (error) {
+      authNotice.value = error.message || 'Ошибка входа через Google.'
+    } finally {
+      authBusy.value = false
+    }
+    return
+  }
+  if (intent !== 'email-login' && intent !== 'register') return
+
+  authBusy.value = true
+  authNotice.value = ''
+  try {
+    if (intent === 'register') {
+      await api.register({ name: authForm.value.name, email: authForm.value.email, password: authForm.value.password })
+    }
+    const token = await api.login({ email: authForm.value.email, password: authForm.value.password })
+    saveAccessToken(token.access_token)
+    navigateTo('today')
+  } catch (error) {
+    authNotice.value = error.message || 'Не удалось выполнить вход.'
+  } finally {
+    authBusy.value = false
+  }
 }
 </script>
 <template>
@@ -53,10 +83,10 @@ function requestAuth(intent) {
           <label v-if="currentView === 'register'" class="auth-consent"><input v-model="authForm.acceptedTerms" type="checkbox" required /><span>Принимаю <a href="#terms">условия использования</a> и <a href="#privacy">политику конфиденциальности</a>.</span></label>
         </form>
         <div class="auth-divider auth-divider-google"><span>или</span></div>
-        <GoogleAuthButton @select="requestAuth('google')" />
+        <GoogleAuthButton @credential="requestAuth('google', $event)" @error="authNotice = $event" />
         <p class="auth-switch">{{ currentView === 'register' ? 'Уже учитесь с нами?' : 'Ещё нет аккаунта?' }} <button type="button" @click="navigateTo(currentView === 'register' ? 'login' : 'register')">{{ currentView === 'register' ? 'Войти' : 'Создать аккаунт' }}</button></p>
         <p v-if="authNotice" class="auth-notice auth-google-notice" role="status">{{ authNotice }}</p>
-        <button class="button button-primary auth-submit" type="submit" form="auth-form">{{ currentView === 'register' ? 'Создать аккаунт' : 'Войти' }}<img src="/figma/arrow-right.svg" alt="" /></button>
+        <button class="button button-primary auth-submit" type="submit" form="auth-form" :disabled="authBusy">{{ authBusy ? 'Выполняется вход…' : currentView === 'register' ? 'Создать аккаунт' : 'Войти' }}<img src="/figma/arrow-right.svg" alt="" /></button>
       </section>
     </div>
     <footer class="auth-footer">© 2026 Ясно. Учитесь в своём темпе.</footer>
